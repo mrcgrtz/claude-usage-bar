@@ -2,7 +2,7 @@
 
 ClaudeUsageBar is a macOS menu bar app. It shows how much of your Claude plan limits you used.
 
-<img src="docs/screenshot.png" width="410" alt="ClaudeUsageBar menu with the 5-hour and weekly usage">
+<img src="docs/screenshot.png" width="257" alt="ClaudeUsageBar menu with the 5-hour and weekly usage">
 
 By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
 
