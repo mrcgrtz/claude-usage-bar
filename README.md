@@ -2,7 +2,7 @@
 
 ClaudeUsageBar is a macOS menu bar app. It shows how much of your Claude plan limits you used.
 
-<img src="docs/screenshot.png" width="257" alt="ClaudeUsageBar menu with the 5-hour and weekly usage">
+<img src="docs/screenshot.png" width="257" alt="The menu bar shows 33% · 44%. Its menu lists the usage in two columns: 5-hour, 33% used, resets Wed 1:00 AM; Weekly, 44% used, resets Thu 11:00 PM; Updated 9:52 PM. Below are Refresh Now, Auto Refresh, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
 
 By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
 
@@ -70,7 +70,7 @@ The **General** pane has two groups. **Startup and Updates** has:
 
 A rule does something when the usage of a limit reaches a threshold. For example, it can show a notification when the weekly usage reaches 80 %, or run a shortcut that turns on a Focus when the 5-hour usage reaches 95 %.
 
-<img src="docs/settings.png" width="708" alt="Rules pane of the ClaudeUsageBar settings with three rules">
+<img src="docs/settings.png" width="708" alt="The Rules pane of the settings lists three rules: Weekly at 80% – Notification (active); 5-hour at 95% – Notification and Shortcut “Focus” (active); Extra usage at 50% – Shortcut “Log Usage” (inactive). Next to the list are the buttons Add Rule, Edit, Duplicate and Remove.">
 
 To add a rule, open **Settings…**, choose **Rules** and click **Add Rule**. To change a rule, double-click it or select it and click **Edit**. **Duplicate** copies the selected rule, and **Remove** (or the Delete key) removes it. Turn off **Active** to keep a rule without running it.
 
