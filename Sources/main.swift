@@ -235,12 +235,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
     }
 
-    private func addInfo(_ menu: NSMenu, _ title: String) {
-        let entry = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        entry.isEnabled = false
-        menu.addItem(entry)
-    }
-
     @discardableResult
     private func addAction(_ menu: NSMenu, _ title: String, _ action: Selector?, key: String = "") -> NSMenuItem {
         let entry = NSMenuItem(title: title, action: action, keyEquivalent: key)
@@ -252,21 +246,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         if let usage {
-            for limit in usage.limits {
-                let label = limit.label
-                addInfo(menu, String(localized: "\(label): \(used(limit)) used, resets \(resetTime(limit.resets_at))"))
+            var rows = usage.limits.map { limit in
+                (limit.label, String(localized: "\(used(limit)) used, resets \(resetTime(limit.resets_at))"))
             }
             if let spend = usage.spend, spend.enabled == true, let spent = spend.used, let cap = spend.limit {
-                addInfo(menu, String(localized: "Extra usage: \(spent.formatted) / \(cap.formatted)"))
+                rows.append((String(localized: "Extra usage"), "\(spent.formatted) / \(cap.formatted)"))
+            }
+            if !rows.isEmpty {
+                menu.addInfo(rows: rows)
             }
             menu.addItem(.separator())
-            addInfo(menu, String(localized: "Updated: \(lastUpdated ?? "-")"))
+            menu.addInfo(rows: [(String(localized: "Updated"), lastUpdated ?? "-")])
         }
         if let errorMessage {
-            addInfo(menu, errorMessage)
+            menu.addInfo(errorMessage)
         }
         if let ruleError {
-            addInfo(menu, ruleError)
+            menu.addInfo(ruleError)
         }
         menu.addItem(.separator())
 
