@@ -235,43 +235,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
     }
 
-    private func infoLabel(_ text: String) -> NSTextField {
-        let label = NSTextField(labelWithString: text)
-        label.font = .menuFont(ofSize: NSFont.smallSystemFontSize)
-        label.textColor = .labelColor
-        return label
-    }
-
-    // Information shows as small text in a view of its own, so it doesn't look dimmed and doesn't highlight.
-    private func addInfo(_ menu: NSMenu, _ content: NSView) {
-        content.translatesAutoresizingMaskIntoConstraints = false
-        let view = NSView()
-        view.addSubview(content)
-        // The leading inset lines the text up with the titles of the other items.
-        NSLayoutConstraint.activate([
-            content.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14),
-            content.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -14),
-            content.topAnchor.constraint(equalTo: view.topAnchor, constant: 3),
-            content.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -3)
-        ])
-        view.frame.size = view.fittingSize
-        let entry = NSMenuItem()
-        entry.view = view
-        menu.addItem(entry)
-    }
-
-    private func addInfo(_ menu: NSMenu, _ text: String) {
-        addInfo(menu, infoLabel(text))
-    }
-
-    /// Rows of a name and a value, in two columns.
-    private func addInfo(_ menu: NSMenu, rows: [(String, String)]) {
-        let grid = NSGridView(views: rows.map { [infoLabel($0.0), infoLabel($0.1)] })
-        grid.columnSpacing = 16
-        grid.rowSpacing = 2
-        addInfo(menu, grid)
-    }
-
     @discardableResult
     private func addAction(_ menu: NSMenu, _ title: String, _ action: Selector?, key: String = "") -> NSMenuItem {
         let entry = NSMenuItem(title: title, action: action, keyEquivalent: key)
@@ -290,16 +253,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                 rows.append((String(localized: "Extra usage"), "\(spent.formatted) / \(cap.formatted)"))
             }
             if !rows.isEmpty {
-                addInfo(menu, rows: rows)
+                menu.addInfo(rows: rows)
             }
             menu.addItem(.separator())
-            addInfo(menu, rows: [(String(localized: "Updated"), lastUpdated ?? "-")])
+            menu.addInfo(rows: [(String(localized: "Updated"), lastUpdated ?? "-")])
         }
         if let errorMessage {
-            addInfo(menu, errorMessage)
+            menu.addInfo(errorMessage)
         }
         if let ruleError {
-            addInfo(menu, ruleError)
+            menu.addInfo(ruleError)
         }
         menu.addItem(.separator())
 
