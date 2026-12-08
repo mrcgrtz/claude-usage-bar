@@ -235,10 +235,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
     }
 
-    private func addInfo(_ menu: NSMenu, _ title: String) {
-        let entry = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        entry.isEnabled = false
+    private func infoLabel(_ text: String) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.font = .menuFont(ofSize: NSFont.smallSystemFontSize)
+        label.textColor = .labelColor
+        return label
+    }
+
+    // Information shows as small text in a view of its own, so it doesn't look dimmed and doesn't highlight.
+    private func addInfo(_ menu: NSMenu, _ content: NSView) {
+        content.translatesAutoresizingMaskIntoConstraints = false
+        let view = NSView()
+        view.addSubview(content)
+        // The leading inset lines the text up with the titles of the other items.
+        NSLayoutConstraint.activate([
+            content.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 14),
+            content.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -14),
+            content.topAnchor.constraint(equalTo: view.topAnchor, constant: 3),
+            content.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -3)
+        ])
+        view.frame.size = view.fittingSize
+        let entry = NSMenuItem()
+        entry.view = view
         menu.addItem(entry)
+    }
+
+    private func addInfo(_ menu: NSMenu, _ text: String) {
+        addInfo(menu, infoLabel(text))
+    }
+
+    /// Rows of a name and a value, in two columns.
+    private func addInfo(_ menu: NSMenu, rows: [(String, String)]) {
+        let grid = NSGridView(views: rows.map { [infoLabel($0.0), infoLabel($0.1)] })
+        grid.columnSpacing = 16
+        grid.rowSpacing = 2
+        addInfo(menu, grid)
     }
 
     @discardableResult
@@ -252,15 +283,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         if let usage {
-            for limit in usage.limits {
-                let label = limit.label
-                addInfo(menu, String(localized: "\(label): \(used(limit)) used, resets \(resetTime(limit.resets_at))"))
+            var rows = usage.limits.map { limit in
+                (limit.label, String(localized: "\(used(limit)) used, resets \(resetTime(limit.resets_at))"))
             }
             if let spend = usage.spend, spend.enabled == true, let spent = spend.used, let cap = spend.limit {
-                addInfo(menu, String(localized: "Extra usage: \(spent.formatted) / \(cap.formatted)"))
+                rows.append((String(localized: "Extra usage"), "\(spent.formatted) / \(cap.formatted)"))
+            }
+            if !rows.isEmpty {
+                addInfo(menu, rows: rows)
             }
             menu.addItem(.separator())
-            addInfo(menu, String(localized: "Updated: \(lastUpdated ?? "-")"))
+            addInfo(menu, rows: [(String(localized: "Updated"), lastUpdated ?? "-")])
         }
         if let errorMessage {
             addInfo(menu, errorMessage)

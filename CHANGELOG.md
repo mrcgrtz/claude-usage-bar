@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The usage in the menu shows as small text in two columns, no longer dimmed.
+
 ## [0.6] - 2026-11-11
 
 ### Added
