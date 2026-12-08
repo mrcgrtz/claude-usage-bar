@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.7] - 2026-12-08
+
 ### Changed
 
 - The usage in the menu shows as small text in two columns, no longer dimmed.
@@ -73,7 +75,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - README with a screenshot, and changelog.
 - SwiftLint check in GitHub Actions.
 
-[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.6...main
+[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.7...main
+[0.7]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.7
 [0.6]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.6
 [0.5]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.5
 [0.4]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.4
