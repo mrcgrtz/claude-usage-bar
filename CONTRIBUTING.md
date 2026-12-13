@@ -13,8 +13,10 @@ This file tells you how to change ClaudeUsageBar. For what the app does and how 
 
 | Path | Contents |
 | --- | --- |
-| `Sources/main.swift` | The menu bar item, the menu and the requests to the usage API. |
-| `Sources/Usage.swift` | The data of the usage API. |
+| `Sources/main.swift` | The menu bar item and the menu. |
+| `Sources/UsageLoader.swift` | Reads the token, calls the usage API, and the timers for auto refresh, retries and an expired login. |
+| `Sources/Credentials.swift` | The login of Claude Code from the Keychain item. |
+| `Sources/Usage.swift` | The data of the usage API, and what the app does with each response. |
 | `Sources/Rules.swift` | The rules, and how the app runs shortcuts and shows notifications. |
 | `Sources/Settings.swift` | The Settings window, and **Launch at Login**. |
 | `Sources/MenuBar.swift` | Which values the menu bar shows. |
@@ -69,7 +71,7 @@ The tests check the rules, the menu bar values, the texts of the limits, the ver
 ./test.sh
 ```
 
-`test.sh` compiles `Tests/main.swift` with the app code, without `Sources/main.swift`, and runs it in English with US formats. Add a test when you change the logic in `Usage.swift`, `Rules.swift`, `MenuBar.swift` or `Updates.swift`.
+`test.sh` compiles `Tests/main.swift` with the app code, without `Sources/main.swift`, and runs it in English with US formats. Add a test when you change the logic in `Usage.swift`, `Credentials.swift`, `Rules.swift`, `MenuBar.swift` or `Updates.swift`.
 
 The tests do not cover the menu, the Settings window, notifications or running a shortcut. Build the app and check those changes in the app.
 
