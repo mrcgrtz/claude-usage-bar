@@ -19,6 +19,7 @@
 "Extra usage" = "Zusatznutzung";
 "%@ used, resets %@" = "%1$@ genutzt, Reset %2$@";
 "Updated" = "Aktualisiert";
+"Values from %@" = "Werte von %@";
 
 /* Errors */
 "Claude Code Keychain credentials unavailable" = "Zugangsdaten von Claude Code im Schlüsselbund nicht verfügbar";

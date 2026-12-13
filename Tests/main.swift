@@ -130,6 +130,16 @@ func testDefaults(_ name: String) -> UserDefaults {
     expect(MenuBar.title(data, defaults: defaults), "", "no values when no limit is chosen")
 }
 
+/// The time format of macOS puts a narrow no-break space before AM and PM.
+@MainActor func testUpdatedText() {
+    let now = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 21, minute: 30))!
+    expect(MenuBar.updatedText(now.addingTimeInterval(-20 * 60), now: now), "9:10\u{202F}PM", "a recent update")
+    expect(MenuBar.updatedText(now.addingTimeInterval(-2 * 60 * 60), now: now), "7:30\u{202F}PM (2 hours ago)",
+           "an older update shows its age")
+    expect(MenuBar.updatedText(now.addingTimeInterval(-2 * 24 * 60 * 60), now: now), "Mon 9:30\u{202F}PM (2 days ago)",
+           "an update from another day shows the weekday")
+}
+
 // MARK: - Updates
 
 @MainActor func testUpdates() {
@@ -163,6 +173,7 @@ testRuleSummary()
 testLabels()
 testMoney()
 testMenuBar()
+testUpdatedText()
 testUpdates()
 testShortcuts()
 print(failures == 0 ? "All tests passed." : "\(failures) tests failed.")

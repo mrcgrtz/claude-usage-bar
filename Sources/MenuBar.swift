@@ -41,4 +41,15 @@ enum MenuBar {
         }
         return String(localized: "Claude usage: \(names)")
     }
+
+    /// The time of the last update, for example "8:17 PM". Older data also shows its age,
+    /// for example "Wed 8:17 PM (2 days ago)", so that old values are easy to see.
+    static func updatedText(_ date: Date, now: Date = Date()) -> String {
+        let time = Calendar.current.isDate(date, inSameDayAs: now)
+            ? date.formatted(.dateTime.hour().minute())
+            : date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        guard now.timeIntervalSince(date) >= 60 * 60 else { return time }
+        let age = RelativeDateTimeFormatter().localizedString(for: date, relativeTo: now)
+        return "\(time) (\(age))"
+    }
 }

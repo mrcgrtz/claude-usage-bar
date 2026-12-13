@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- After a failed update, the menu bar shows the last values dimmed, and the tooltip says when they are from.
+- The menu shows how old the last update is, if it is more than an hour ago.
+
 ### Changed
 
 - **Auto Refresh** moved from the menu to **Settings… → General**.
