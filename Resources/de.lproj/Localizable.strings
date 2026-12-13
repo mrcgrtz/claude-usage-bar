@@ -5,6 +5,11 @@
 "Error" = "Fehler";
 "Claude usage: %@" = "Claude-Nutzung: %@";
 "Claude usage left: %@" = "Verbleibende Claude-Nutzung: %@";
+"%@ %@ used" = "%1$@ %2$@ genutzt";
+"%@ %@ left" = "%1$@ %2$@ übrig";
+"high" = "hoch";
+"critical" = "kritisch";
+"Last update failed: %@" = "Letzte Aktualisierung fehlgeschlagen: %@";
 
 /* Limits */
 "5-hour" = "5 Stunden";
@@ -101,6 +106,7 @@
 "Time" = "Zeit";
 "Used" = "Genutzt";
 "Segment" = "Abschnitt";
+"From %@ to %@ used, now %@." = "Zwischen %1$@ und %2$@ genutzt, jetzt %3$@.";
 
 /* Notifications */
 "%@: %@ reached" = "%1$@: %2$@ erreicht";

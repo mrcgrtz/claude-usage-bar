@@ -100,6 +100,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             toolTip += "\n" + String(localized: "Values from \(MenuBar.updatedText(lastUpdated))")
         }
         item.button?.toolTip = toolTip
+        // VoiceOver reads the name of the app, then the values with their limits, then the error.
+        var value = usage.map { MenuBar.accessibilityValue($0) } ?? ""
+        if let errorMessage {
+            value = [value, String(localized: "Last update failed: \(errorMessage)")]
+                .filter { !$0.isEmpty }.joined(separator: ". ")
+        }
+        item.button?.setAccessibilityLabel(String(localized: "Claude usage"))
+        item.button?.setAccessibilityValue(value)
     }
 
     /// High values show in orange and critical values in red. Other values keep the color of the menu bar.

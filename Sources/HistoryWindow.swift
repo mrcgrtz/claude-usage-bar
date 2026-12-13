@@ -148,6 +148,8 @@ private struct LimitChart: View {
             }
             .chartXSelection(value: $selection)
             .frame(height: 110)
+            .accessibilityLabel(name)
+            .accessibilityChartDescriptor(HistoryChartDescriptor(name: name, points: points, start: start))
         }
     }
 }
@@ -165,5 +167,35 @@ private struct Tooltip: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+/// Lets VoiceOver describe a chart and play it as an audio graph.
+private struct HistoryChartDescriptor: AXChartDescriptorRepresentable {
+    let name: String
+    let points: [HistoryStore.Point]
+    let start: Date
+
+    func makeChartDescriptor() -> AXChartDescriptor {
+        let percents = points.map(\.percent)
+        let summary = String(localized: """
+            From \((percents.min() ?? 0).percentText) to \((percents.max() ?? 0).percentText) used, \
+            now \((percents.last ?? 0).percentText).
+            """)
+        let time = AXNumericDataAxisDescriptor(
+            title: String(localized: "Time"),
+            range: start.timeIntervalSince1970...Date().timeIntervalSince1970,
+            gridlinePositions: []
+        ) { Date(timeIntervalSince1970: $0).formatted(.dateTime.weekday(.abbreviated).hour().minute()) }
+        let used = AXNumericDataAxisDescriptor(
+            title: String(localized: "Used"), range: 0...100, gridlinePositions: [0, 50, 100]
+        ) { $0.percentText }
+        let series = AXDataSeriesDescriptor(
+            name: name, isContinuous: true,
+            dataPoints: points.map { AXDataPoint(x: $0.date.timeIntervalSince1970, y: $0.percent) }
+        )
+        return AXChartDescriptor(
+            title: name, summary: summary, xAxis: time, yAxis: used, additionalAxes: [], series: [series]
+        )
     }
 }
