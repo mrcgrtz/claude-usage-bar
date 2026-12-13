@@ -14,6 +14,7 @@
 "Weekly (single model)" = "Woche (einzelnes Modell)";
 "N/A" = "k. A.";
 "unknown" = "unbekannt";
+"in %@" = "in %@";
 "%@: %@ used, resets %@" = "%1$@: %2$@ genutzt, Reset %3$@";
 "Extra usage: %@ / %@" = "Zusatznutzung: %1$@ / %2$@";
 "Extra usage" = "Zusatznutzung";
@@ -49,6 +50,7 @@
 "Startup and Updates" = "Start und Updates";
 "Usage Data" = "Nutzungsdaten";
 "Auto Refresh" = "Automatisch aktualisieren";
+"Show Time Until Reset" = "Zeit bis zum Reset anzeigen";
 "Off" = "Aus";
 "Every %lld Minutes" = "Alle %lld Minuten";
 "Menu Bar" = "Menüleiste";

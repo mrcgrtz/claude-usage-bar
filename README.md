@@ -64,6 +64,7 @@ The **General** pane has three groups. **Startup and Updates** has:
 **Usage Data** has:
 
 - **Auto Refresh** sets the update interval: off, or every 5, 10, 20, 30 or 60 minutes. The default is 30 minutes.
+- **Show Time Until Reset** shows how long it is until a limit resets, for example `resets in 1 hr, 40 min`, instead of the time, for example `resets 11:30 PM`. It is off by default.
 
 **Menu Bar** has:
 

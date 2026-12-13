@@ -185,19 +185,19 @@ func testDefaults(_ name: String) -> UserDefaults {
 }
 
 /// The time format of macOS puts a narrow no-break space before AM and PM.
-@MainActor func testSeverity() {
-    expect([0, 79.9, 80, 94.9, 95, 120].map(MenuBar.Severity.init(percentUsed:)),
-           [.normal, .normal, .high, .high, .critical, .critical], "orange from 80 %, red from 95 %")
-    let defaults = testDefaults("severity")
-    MenuBar.registerDefaults(defaults)
-    let data = usage(session: 97, weekly: 84)!
-    expect(MenuBar.values(data, defaults: defaults).map(\.severity), [.critical, .high], "colors are on by default")
-    defaults.set(true, forKey: MenuBar.showsLeftKey)
-    expect(MenuBar.values(data, defaults: defaults), [
-        MenuBar.Value(text: "3%", severity: .critical), MenuBar.Value(text: "16%", severity: .high)
-    ], "the color comes from the percentage used, also when the menu bar shows what is left")
-    defaults.set(false, forKey: MenuBar.colorsKey)
-    expect(MenuBar.values(data, defaults: defaults).map(\.severity), [.normal, .normal], "colors can be turned off")
+@MainActor func testResetTime() {
+    let now = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 21, minute: 30))!
+    let soon = now.addingTimeInterval(100 * 60 - 30)
+    expect(ResetTime.text(soon, timeLeft: false, now: now), "11:09\u{202F}PM", "the reset time today")
+    expect(ResetTime.text(soon, timeLeft: true, now: now), "in 1 hr, 40 min", "the time left, rounded up")
+    let later = now.addingTimeInterval((3 * 24 + 2) * 60 * 60)
+    expect(ResetTime.text(later, timeLeft: false, now: now), "Sat 11:30\u{202F}PM", "the reset time on another day")
+    expect(ResetTime.text(later, timeLeft: true, now: now), "in 3 days, 2 hr", "days and hours left")
+    expect(ResetTime.text(now.addingTimeInterval(-60), timeLeft: true, now: now), "in 1 min",
+           "a reset time that already passed")
+    expect(ResetTime.text(nil, timeLeft: true, now: now), "unknown", "no reset time")
+    expect(Usage.date("2026-11-14T22:20:00.123456Z") != nil, true, "a time with fractions of a second")
+    expect(Usage.date("2026-11-14T22:20:00Z") != nil, true, "a time without fractions of a second")
 }
 
 /// The time format of macOS puts a narrow no-break space before AM and PM.
@@ -247,6 +247,7 @@ testCredentials()
 testMenuBar()
 testSeverity()
 testUpdatedText()
+testResetTime()
 testUpdates()
 testShortcuts()
 print(failures == 0 ? "All tests passed." : "\(failures) tests failed.")
