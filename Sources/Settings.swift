@@ -36,6 +36,7 @@ private struct GeneralPane: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @AppStorage(Updates.enabledKey) private var checkForUpdates = true
     @AppStorage(MenuBar.showsLeftKey) private var showsLeft = false
+    @AppStorage(MenuBar.colorsKey) private var colors = true
     @AppStorage(AutoRefresh.key) private var refreshMinutes = 30
 
     var body: some View {
@@ -83,6 +84,15 @@ private struct GeneralPane: View {
                         }
                         .pickerStyle(.radioGroup)
                         .labelsHidden()
+                    }
+                    GridRow {
+                        Text("Colors")
+                        VStack(alignment: .leading, spacing: 4) {
+                            Toggle("Color Values by Usage", isOn: $colors)
+                            Text("Orange from \(Double(80).percentText) used, red from \(Double(95).percentText) used.")
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -56,6 +56,9 @@
 "Show" = "Anzeigen";
 "Percent Used" = "Genutzter Anteil";
 "Percent Left" = "Verbleibender Anteil";
+"Colors" = "Farben";
+"Color Values by Usage" = "Werte nach Nutzung einfärben";
+"Orange from %@ used, red from %@ used." = "Orange ab %1$@ genutzt, rot ab %2$@ genutzt.";
 "Rules" = "Regeln";
 "Add Rule" = "Regel hinzufügen";
 "A rule runs once when the usage reaches its threshold. It runs again after the usage went below the threshold, for example when the limit resets. The app checks the rules at each refresh." = "Eine Regel wird einmal ausgeführt, wenn die Nutzung ihren Schwellenwert erreicht. Erneut wird sie erst ausgeführt, nachdem die Nutzung unter den Schwellenwert gefallen ist, zum Beispiel wenn das Limit zurückgesetzt wird. Die App prüft die Regeln bei jeder Aktualisierung.";

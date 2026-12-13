@@ -69,6 +69,7 @@ The **General** pane has three groups. **Startup and Updates** has:
 
 - **Limits** chooses the limits in the menu bar: 5-hour, weekly, the weekly limit of a single model, and extra usage. A limit without data, for example extra usage when it is off, does not show.
 - **Show** chooses between the percentage that you used and the percentage that is left.
+- **Color Values by Usage** shows a value in orange from 80 % used and in red from 95 % used. The colors always use the percentage that you used, also when the menu bar shows the percentage that is left. It is on by default.
 
 ## Rules
 
