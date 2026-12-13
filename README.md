@@ -1,0 +1,3 @@
+# PR screenshots
+
+Screenshots for pull requests. Not part of the app.
