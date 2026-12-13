@@ -181,6 +181,27 @@ func testDefaults(_ name: String) -> UserDefaults {
     expect(Credentials(json: Data(#"{"claudeAiOauth":{"accessToken":""}}"#.utf8)), nil, "an empty token")
 }
 
+// MARK: - History
+
+@MainActor func testHistory() {
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("ClaudeUsageBarTests-history.json")
+    try? FileManager.default.removeItem(at: file)
+    let store = HistoryStore(file: file)
+    let start = Date(timeIntervalSince1970: 1_800_000_000)
+    let hour: TimeInterval = 60 * 60
+    store.record(usage(session: 10, weekly: 5)!, at: start)
+    store.record(usage(session: 20, weekly: 6)!, at: start + hour)
+    store.record(usage(session: 30, weekly: 7)!, at: start + 5 * hour)
+    expect(store.points(.session, since: start).map(\.percent), [10, 20, 30], "the history of a limit")
+    expect(store.points(.session, since: start).map(\.segment), [0, 0, 1], "a gap of more than 3 hours")
+    expect(store.points(.weekly, since: start + 2 * hour).map(\.percent), [7], "only the points since a date")
+    expect(store.points(.weeklyScoped, since: start), [], "no points for a limit without data")
+    expect(HistoryStore(file: file).samples.count, 3, "the history is saved")
+    store.record(usage(session: 40)!, at: start + 31 * 24 * hour)
+    expect(store.samples.count, 1, "samples older than 30 days are removed")
+    try? FileManager.default.removeItem(at: file)
+}
+
 // MARK: - Menu bar
 
 @MainActor func testMenuBar() {
@@ -279,6 +300,7 @@ testLabels()
 testMoney()
 testResponses()
 testCredentials()
+testHistory()
 testMenuBar()
 testSeverity()
 testUpdatedText()

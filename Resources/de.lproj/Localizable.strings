@@ -38,6 +38,7 @@
 "Download Version %@…" = "Version %@ herunterladen …";
 "Run claude in Terminal" = "claude im Terminal ausführen";
 "Refresh Now" = "Jetzt aktualisieren";
+"History…" = "Verlauf …";
 "Settings…" = "Einstellungen …";
 "About ClaudeUsageBar" = "Über ClaudeUsageBar";
 "Released under the MIT License." = "Veröffentlicht unter der MIT-Lizenz.";
@@ -86,6 +87,20 @@
 "None" = "Keiner";
 "Cancel" = "Abbrechen";
 "OK" = "OK";
+
+/* History window */
+"Usage History" = "Nutzungsverlauf";
+"Range" = "Zeitraum";
+"24 Hours" = "24 Stunden";
+"7 Days" = "7 Tage";
+"30 Days" = "30 Tage";
+"No History Yet" = "Noch kein Verlauf";
+"The app saves the usage at each update, for 30 days." = "Die App speichert die Nutzung bei jeder Aktualisierung, 30 Tage lang.";
+"The app saves the usage only while it runs, so the history can have gaps." = "Die App speichert die Nutzung nur, während sie läuft. Der Verlauf kann daher Lücken haben.";
+"Now %@" = "Jetzt %@";
+"Time" = "Zeit";
+"Used" = "Genutzt";
+"Segment" = "Abschnitt";
 
 /* Notifications */
 "%@: %@ reached" = "%1$@: %2$@ erreicht";

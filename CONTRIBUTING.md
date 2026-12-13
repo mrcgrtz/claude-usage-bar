@@ -20,6 +20,8 @@ This file tells you how to change ClaudeUsageBar. For what the app does and how 
 | `Sources/Rules.swift` | The rules, and how the app runs shortcuts and shows notifications. |
 | `Sources/Settings.swift` | The Settings window, and **Launch at Login**. |
 | `Sources/MenuBar.swift` | Which values the menu bar shows. |
+| `Sources/History.swift` | The usage history, saved in Application Support. |
+| `Sources/HistoryWindow.swift` | The **Usage History** window and its charts. |
 | `Sources/Updates.swift` | The daily check for a new release on GitHub. |
 | `Tests/main.swift` | The tests of the app logic. |
 | `Info.plist` | The bundle identifier, the version and the menu bar app settings. |
@@ -71,7 +73,7 @@ The tests check the rules, the menu bar values, the texts of the limits, the ver
 ./test.sh
 ```
 
-`test.sh` compiles `Tests/main.swift` with the app code, without `Sources/main.swift`, and runs it in English with US formats. Add a test when you change the logic in `Usage.swift`, `Credentials.swift`, `Rules.swift`, `MenuBar.swift` or `Updates.swift`.
+`test.sh` compiles `Tests/main.swift` with the app code, without `Sources/main.swift`, and runs it in English with US formats. Add a test when you change the logic in `Usage.swift`, `Credentials.swift`, `Rules.swift`, `MenuBar.swift`, `History.swift` or `Updates.swift`.
 
 The tests do not cover the menu, the Settings window, notifications or running a shortcut. Build the app and check those changes in the app.
 

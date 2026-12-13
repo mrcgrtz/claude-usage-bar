@@ -14,6 +14,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     private let rules = RuleStore()
     private var ruleError: String?
     private var settingsWindow: NSWindow?
+    private let history = HistoryStore()
+    private var historyWindow: NSWindow?
     private var update: Updates.Release?
     private var updateTimer: Timer?
 
@@ -116,6 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         if let data {
             usage = data
             lastUpdated = Date()
+            history.record(data)
             runRules(data)
         }
         updateTitle()
@@ -198,6 +201,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         addAction(menu, String(localized: "Refresh Now"), #selector(refreshNow), key: "r")
 
         menu.addItem(.separator())
+        addAction(menu, String(localized: "History…"), #selector(showHistory), key: "y")
         addAction(menu, String(localized: "Settings…"), #selector(showSettings), key: ",")
         addAction(menu, String(localized: "About ClaudeUsageBar"), #selector(showAbout))
         // Quit goes to NSApplication, not to this delegate.
@@ -284,7 +288,16 @@ extension AppDelegate {
         }
     }
 
-    // MARK: Settings
+    // MARK: Windows
+
+    @objc private func showHistory() {
+        if historyWindow == nil {
+            historyWindow = HistoryWindow.make(store: history)
+            historyWindow?.center()
+        }
+        NSApp.activate()
+        historyWindow?.makeKeyAndOrderFront(nil)
+    }
 
     @objc private func showSettings() {
         if settingsWindow == nil {
