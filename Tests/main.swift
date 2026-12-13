@@ -185,6 +185,22 @@ func testDefaults(_ name: String) -> UserDefaults {
 }
 
 /// The time format of macOS puts a narrow no-break space before AM and PM.
+@MainActor func testSeverity() {
+    expect([0, 79.9, 80, 94.9, 95, 120].map(MenuBar.Severity.init(percentUsed:)),
+           [.normal, .normal, .high, .high, .critical, .critical], "orange from 80 %, red from 95 %")
+    let defaults = testDefaults("severity")
+    MenuBar.registerDefaults(defaults)
+    let data = usage(session: 97, weekly: 84)!
+    expect(MenuBar.values(data, defaults: defaults).map(\.severity), [.critical, .high], "colors are on by default")
+    defaults.set(true, forKey: MenuBar.showsLeftKey)
+    expect(MenuBar.values(data, defaults: defaults), [
+        MenuBar.Value(text: "3%", severity: .critical), MenuBar.Value(text: "16%", severity: .high)
+    ], "the color comes from the percentage used, also when the menu bar shows what is left")
+    defaults.set(false, forKey: MenuBar.colorsKey)
+    expect(MenuBar.values(data, defaults: defaults).map(\.severity), [.normal, .normal], "colors can be turned off")
+}
+
+/// The time format of macOS puts a narrow no-break space before AM and PM.
 @MainActor func testUpdatedText() {
     let now = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 21, minute: 30))!
     expect(MenuBar.updatedText(now.addingTimeInterval(-20 * 60), now: now), "9:10\u{202F}PM", "a recent update")
