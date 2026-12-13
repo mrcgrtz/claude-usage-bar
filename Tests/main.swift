@@ -113,6 +113,7 @@ func testDefaults(_ name: String) -> UserDefaults {
         switch response {
         case .usage(let usage): "usage \(usage.limits.count)"
         case .retry(let message, let after): "retry \(after.map { "\(Int($0))" } ?? "-"): \(message)"
+        case .loginExpired: "login expired"
         case .failure(let message): "failure: \(message)"
         }
     }
@@ -120,8 +121,7 @@ func testDefaults(_ name: String) -> UserDefaults {
     expect(describe(.from(status: 200, body: body)), "usage 1", "a good response")
     expect(describe(.from(status: 200, body: Data("<html>".utf8))), "failure: Invalid usage response",
            "a response that is not JSON")
-    expect(describe(.from(status: 401, body: Data())), "failure: Token expired - run claude to refresh it",
-           "an expired token does not retry")
+    expect(describe(.from(status: 401, body: Data())), "login expired", "an expired token does not retry")
     expect(describe(.from(status: 429, body: Data(), retryAfter: "120")),
            "retry 120: The usage API is busy (HTTP 429).", "a busy API retries after the Retry-After delay")
     expect(describe(.from(status: 429, body: Data(), retryAfter: "Wed, 21 Oct 2026 07:28:00 GMT")),
@@ -133,6 +133,18 @@ func testDefaults(_ name: String) -> UserDefaults {
            true, "a network error retries")
     let delays = (1...6).map { Int(UsageResponse.retryDelay(attempt: $0, limit: 30 * 60) / 60) }
     expect(delays, [1, 2, 4, 8, 16, 30], "the delay doubles up to the auto refresh interval")
+}
+
+@MainActor func testCredentials() {
+    let json = #"{"claudeAiOauth":{"accessToken":"sk-ant-oat01-x","refreshToken":"r","expiresAt":1794000000000}}"#
+    let credentials = Credentials(json: Data(json.utf8))
+    expect(credentials?.accessToken, "sk-ant-oat01-x", "the token of Claude Code")
+    expect(credentials?.isExpired(now: Date(timeIntervalSince1970: 1_793_999_999)), false, "a valid token")
+    expect(credentials?.isExpired(now: Date(timeIntervalSince1970: 1_794_000_000)), true, "an expired token")
+    let old = Credentials(json: Data(#"{"claudeAiOauth":{"accessToken":"t"}}"#.utf8))
+    expect(old?.isExpired(), false, "a token without an expiry date")
+    expect(Credentials(json: Data("not json".utf8)), nil, "an item that is not JSON")
+    expect(Credentials(json: Data(#"{"claudeAiOauth":{"accessToken":""}}"#.utf8)), nil, "an empty token")
 }
 
 // MARK: - Menu bar
@@ -200,6 +212,7 @@ testRuleSummary()
 testLabels()
 testMoney()
 testResponses()
+testCredentials()
 testMenuBar()
 testUpdatedText()
 testUpdates()

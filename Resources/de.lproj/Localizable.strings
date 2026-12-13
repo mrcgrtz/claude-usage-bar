@@ -23,7 +23,7 @@
 
 /* Errors */
 "Claude Code Keychain credentials unavailable" = "Zugangsdaten von Claude Code im Schlüsselbund nicht verfügbar";
-"Token expired - run claude to refresh it" = "Token abgelaufen – führe claude aus, um es zu erneuern";
+"Your Claude Code login expired. Run claude to renew it." = "Deine Anmeldung bei Claude Code ist abgelaufen. Führe claude aus, um sie zu erneuern.";
 "Usage API returned HTTP %lld" = "Nutzungs-API meldet HTTP %lld";
 "The usage API is busy (HTTP 429)." = "Die Nutzungs-API ist ausgelastet (HTTP 429).";
 "Next try at %@." = "Nächster Versuch um %@.";
@@ -35,6 +35,7 @@
 
 /* Menu items */
 "Download Version %@…" = "Version %@ herunterladen …";
+"Run claude in Terminal" = "claude im Terminal ausführen";
 "Refresh Now" = "Jetzt aktualisieren";
 "Settings…" = "Einstellungen …";
 "About ClaudeUsageBar" = "Über ClaudeUsageBar";

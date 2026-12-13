@@ -15,6 +15,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     /// After a temporary error, the app tries again sooner than the next auto refresh.
     private var retryTimer: Timer?
     private var retryAttempt = 0
+    /// While the login is expired, the app checks the Keychain each minute for the new token of Claude Code.
+    private var loginTimer: Timer?
+    private var expiredToken: String?
     /// The interval of the timer, so that the timer changes only when the user chooses another interval.
     private var timerMinutes = 0
     private let rules = RuleStore()
@@ -111,6 +114,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         inFlight = false
         errorMessage = message
         if let data {
+            loginTimer?.invalidate()
+            loginTimer = nil
+            expiredToken = nil
             usage = data
             lastUpdated = Date()
             runRules(data)
@@ -124,15 +130,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         retryTimer?.invalidate()
         retryTimer = nil
         Task {
-            guard let token = await Self.readToken() else {
+            guard let credentials = await Self.readCredentials() else {
                 return finish(String(localized: "Claude Code Keychain credentials unavailable"))
             }
-            await fetch(token)
+            // An expired token gets HTTP 401, so the app does not send it.
+            if credentials.isExpired() {
+                return loginExpired(credentials.accessToken)
+            }
+            await fetch(credentials.accessToken)
         }
     }
 
     // The security CLI reads the item that Claude Code wrote, as the Hammerspoon version did.
-    private nonisolated static func readToken() async -> String? {
+    private nonisolated static func readCredentials() async -> Credentials? {
         await withCheckedContinuation { continuation in
             let process = Process()
             let pipe = Pipe()
@@ -141,16 +151,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             process.standardOutput = pipe
             process.standardError = FileHandle.nullDevice
             process.terminationHandler = { _ in
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-                let oauth = json?["claudeAiOauth"] as? [String: Any]
-                continuation.resume(returning: oauth?["accessToken"] as? String)
+                continuation.resume(returning: Credentials(json: pipe.fileHandleForReading.readDataToEndOfFile()))
             }
             do {
                 try process.run()
             } catch {
                 continuation.resume(returning: nil)
             }
+        }
+    }
+
+    // MARK: Expired login
+
+    /// Shows the error and waits for Claude Code to save a new token. The Keychain check does not use the network.
+    private func loginExpired(_ token: String) {
+        expiredToken = token
+        retryAttempt = 0
+        finish(Credentials.expiredMessage)
+        guard loginTimer == nil else { return }
+        loginTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkForNewLogin() }
+        }
+    }
+
+    private func checkForNewLogin() {
+        Task {
+            guard let credentials = await Self.readCredentials(),
+                  credentials.accessToken != expiredToken, !credentials.isExpired()
+            else { return }
+            loginTimer?.invalidate()
+            loginTimer = nil
+            expiredToken = nil
+            refresh()
+        }
+    }
+
+    /// Opens Terminal with a script that runs claude. Claude Code then renews its token.
+    @objc private func runClaude() {
+        let script = FileManager.default.temporaryDirectory.appendingPathComponent("Renew Claude Login.command")
+        do {
+            try "#!/bin/sh\nclaude\n".write(to: script, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+            NSWorkspace.shared.open(script)
+        } catch {
+            errorMessage = error.localizedDescription
+            updateTitle()
         }
     }
 
@@ -172,6 +217,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         case .usage(let data):
             retryAttempt = 0
             finish(nil, data)
+        case .loginExpired:
+            loginExpired(token)
         case .failure(let message):
             retryAttempt = 0
             finish(message)
@@ -277,6 +324,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         }
         if let errorMessage {
             menu.addInfo(errorMessage)
+        }
+        if expiredToken != nil {
+            addAction(menu, String(localized: "Run claude in Terminal"), #selector(runClaude))
         }
         if let ruleError {
             menu.addInfo(ruleError)
