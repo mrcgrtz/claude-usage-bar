@@ -63,19 +63,23 @@
 "Orange from %@ used, red from %@ used." = "Orange ab %1$@ genutzt, rot ab %2$@ genutzt.";
 "Rules" = "Regeln";
 "Add Rule" = "Regel hinzufügen";
-"A rule runs once when the usage reaches its threshold. It runs again after the usage went below the threshold, for example when the limit resets. The app checks the rules at each refresh." = "Eine Regel wird einmal ausgeführt, wenn die Nutzung ihren Schwellenwert erreicht. Erneut wird sie erst ausgeführt, nachdem die Nutzung unter den Schwellenwert gefallen ist, zum Beispiel wenn das Limit zurückgesetzt wird. Die App prüft die Regeln bei jeder Aktualisierung.";
+"A rule runs once when the usage reaches its threshold. It runs again after the usage went below the threshold, for example when the limit resets. A reset rule runs each time that its limit resets. The app checks the rules at each refresh." = "Eine Regel wird einmal ausgeführt, wenn die Nutzung ihren Schwellenwert erreicht. Erneut wird sie erst ausgeführt, nachdem die Nutzung unter den Schwellenwert gefallen ist, zum Beispiel wenn das Limit zurückgesetzt wird. Eine Reset-Regel wird bei jedem Reset ihres Limits ausgeführt. Die App prüft die Regeln bei jeder Aktualisierung.";
 "Active" = "Aktiv";
 "Description" = "Beschreibung";
 "Edit" = "Bearbeiten";
 "Duplicate" = "Duplizieren";
 "Remove" = "Entfernen";
 "%@ at %@ – %@" = "%1$@ bei %2$@ – %3$@";
+"%@ resets – %@" = "Reset %1$@ – %2$@";
 "Notification" = "Mitteilung";
 "Shortcut “%@”" = "Kurzbefehl „%@“";
 "No action" = "Keine Aktion";
 
 /* Sheet for a rule */
 "Limit:" = "Limit:";
+"When:" = "Wann:";
+"Usage Reaches Threshold" = "Nutzung erreicht Schwellenwert";
+"Limit Resets" = "Limit wird zurückgesetzt";
 "Threshold:" = "Schwellenwert:";
 "Show Notification" = "Mitteilung anzeigen";
 "Run Shortcut:" = "Kurzbefehl ausführen:";
@@ -85,3 +89,4 @@
 
 /* Notifications */
 "%@: %@ reached" = "%1$@: %2$@ erreicht";
+"%@: limit reset" = "%@: Limit zurückgesetzt";

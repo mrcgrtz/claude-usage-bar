@@ -3,8 +3,25 @@ import UserNotifications
 
 // MARK: - Rules
 
-/// A rule shows a notification or runs a shortcut when the usage of a limit reaches a threshold.
+/// A rule shows a notification or runs a shortcut when the usage of a limit reaches a threshold,
+/// or when a limit resets.
 struct Rule: Codable, Identifiable, Equatable {
+    /// What makes a rule run.
+    enum Trigger: String, Codable, CaseIterable, Identifiable {
+        case threshold
+        /// The extra usage has no reset time, so it cannot use this trigger.
+        case reset
+
+        var id: Self { self }
+
+        var name: String {
+            switch self {
+            case .threshold: String(localized: "Usage Reaches Threshold")
+            case .reset: String(localized: "Limit Resets")
+            }
+        }
+    }
+
     /// The limits that rules and the menu bar can use.
     enum Limit: String, Codable, CaseIterable, Identifiable {
         case session
@@ -28,6 +45,7 @@ struct Rule: Codable, Identifiable, Equatable {
     var id = UUID()
     var isEnabled = true
     var limit = Limit.weekly
+    var trigger = Trigger.threshold
     var threshold = 80
     var notify = true
     var shortcut: Shortcut?
@@ -42,15 +60,39 @@ struct Rule: Codable, Identifiable, Equatable {
             actions.append(String(localized: "Shortcut “\(shortcut.name)”"))
         }
         let list = actions.isEmpty ? String(localized: "No action") : actions.formatted(.list(type: .and))
+        if trigger == .reset {
+            return String(localized: "\(limit.name) resets – \(list)")
+        }
         return String(localized: "\(limit.name) at \(Double(threshold).percentText) – \(list)")
+    }
+}
+
+extension Rule {
+    private enum CodingKeys: String, CodingKey {
+        case id, isEnabled, limit, trigger, threshold, notify, shortcut
+    }
+
+    // Rules from older versions have no trigger. They keep working as threshold rules.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+        limit = try container.decode(Limit.self, forKey: .limit)
+        trigger = try container.decodeIfPresent(Trigger.self, forKey: .trigger) ?? .threshold
+        threshold = try container.decode(Int.self, forKey: .threshold)
+        notify = try container.decode(Bool.self, forKey: .notify)
+        shortcut = try container.decodeIfPresent(Shortcut.self, forKey: .shortcut)
     }
 }
 
 /// The input that a shortcut gets as a JSON file.
 struct RuleInput: Encodable {
+    /// "threshold" or "reset".
+    let event: String
     let limit: String
     let percent: Double
-    let threshold: Int
+    /// Only for a threshold rule.
+    let threshold: Int?
     let resetsAt: String?
 }
 
@@ -66,10 +108,15 @@ final class RuleStore: ObservableObject {
     /// The key changes when the user changes the limit or the threshold, so that the rule can run again.
     private var fired: Set<String>
 
+    /// The last reset time of each limit, as seconds since 1970. When this time passed and the API sends
+    /// another one, the limit reset.
+    private var resets: [String: Double]
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         rules = defaults.data(forKey: "rules").flatMap { try? JSONDecoder().decode([Rule].self, from: $0) } ?? []
         fired = Set(defaults.stringArray(forKey: "firedRules") ?? [])
+        resets = defaults.dictionary(forKey: "limitResets") as? [String: Double] ?? [:]
     }
 
     private static func key(_ rule: Rule) -> String {
@@ -78,9 +125,16 @@ final class RuleStore: ObservableObject {
 
     /// Returns the rules that reached their threshold since the last check. Each rule runs once,
     /// and again only after the usage went below the threshold, for example when the limit resets.
-    func check(_ usage: Usage) -> [(rule: Rule, percent: Double)] {
+    /// Reset rules run once for each reset of their limit.
+    func check(_ usage: Usage, now: Date = Date()) -> [(rule: Rule, percent: Double)] {
+        let didReset = checkResets(usage, now: now)
         var due: [(rule: Rule, percent: Double)] = []
-        for rule in rules {
+        for rule in rules where rule.trigger == .reset {
+            if rule.isEnabled, didReset.contains(rule.limit) {
+                due.append((rule, usage.percent(rule.limit) ?? 0))
+            }
+        }
+        for rule in rules where rule.trigger == .threshold {
             guard let percent = usage.percent(rule.limit) else { continue }
             let key = Self.key(rule)
             // An inactive rule does not run, but it still sees the usage go below its threshold.
@@ -95,6 +149,30 @@ final class RuleStore: ObservableObject {
         fired.formIntersection(rules.map(Self.key))
         defaults.set(Array(fired), forKey: "firedRules")
         return due
+    }
+
+    /// Returns the limits that reset since the last check, and saves their new reset times.
+    private func checkResets(_ usage: Usage, now: Date) -> Set<Rule.Limit> {
+        var didReset: Set<Rule.Limit> = []
+        for limit in Rule.Limit.allCases where limit != .extra {
+            let new = usage.resetDate(limit)?.timeIntervalSince1970
+            let old = resets[limit.rawValue]
+            // The API can still send the old time for a short while after the reset.
+            if let old, old <= now.timeIntervalSince1970, new != old {
+                didReset.insert(limit)
+            }
+            resets[limit.rawValue] = new
+        }
+        defaults.set(resets, forKey: "limitResets")
+        return didReset
+    }
+
+    /// The next time that a limit of an active reset rule resets, so that the app can refresh then.
+    func nextReset(_ usage: Usage, after now: Date = Date()) -> Date? {
+        rules.filter { $0.isEnabled && $0.trigger == .reset }
+            .compactMap { usage.resetDate($0.limit) }
+            .filter { $0 > now }
+            .min()
     }
 }
 

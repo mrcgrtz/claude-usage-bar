@@ -101,6 +101,11 @@ extension Usage {
         return [fractional, ISO8601DateFormatter()]
     }()
 
+    /// The time when a limit resets. The extra usage has no reset time.
+    func resetDate(_ limit: Rule.Limit) -> Date? {
+        Self.date(limits.first { $0.kind == limit.rawValue }?.resets_at)
+    }
+
     /// A time of the API, for example "2026-11-14T22:20:00.123Z", with or without fractions of a second.
     static func date(_ iso: String?) -> Date? {
         guard let iso else { return nil }

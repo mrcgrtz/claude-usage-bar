@@ -15,13 +15,17 @@ var failures = 0
 }
 
 /// A usage response in the format of the API, with the values that a test needs.
-func usage(session: Double = 0, weekly: Double = 0, fable: Double? = nil, spent: Double = 0) -> Usage? {
+func usage(
+    session: Double = 0, weekly: Double = 0, fable: Double? = nil, spent: Double = 0,
+    sessionReset: String? = "2026-11-11T05:00:00Z"
+) -> Usage? {
     let scoped = fable.map {
         #"{"kind":"weekly_scoped","percent":\#($0),"scope":{"model":{"id":null,"display_name":"Fable"}}},"#
     } ?? ""
+    let reset = sessionReset.map { "\"\($0)\"" } ?? "null"
     let json = """
         {"limits":[\(scoped)
-          {"kind":"session","percent":\(session),"resets_at":"2026-11-11T05:00:00Z","scope":null},
+          {"kind":"session","percent":\(session),"resets_at":\(reset),"scope":null},
           {"kind":"weekly_all","percent":\(weekly),"resets_at":"2026-11-14T22:20:00Z","scope":null}],
          "spend":{"enabled":true,"used":{"amount_minor":\(spent),"exponent":2,"currency":"USD"},
                   "limit":{"amount_minor":5000,"exponent":2,"currency":"USD"}}}
@@ -75,12 +79,42 @@ func testDefaults(_ name: String) -> UserDefaults {
     expect(RuleStore(defaults: defaults).rules, [], "the rules are saved")
 }
 
+@MainActor func testResetRules() {
+    let store = RuleStore(defaults: testDefaults("resets"))
+    store.rules = [Rule(limit: .session, trigger: .reset), Rule(isEnabled: false, limit: .weekly, trigger: .reset)]
+    let before = Usage.date("2026-11-11T04:00:00Z")!
+    let after = Usage.date("2026-11-11T05:00:30Z")!
+    func due(_ usage: Usage?, _ now: Date) -> [String] {
+        store.check(usage!, now: now).map { "\($0.rule.limit.rawValue)@\(Int($0.percent))" }
+    }
+    expect(due(usage(session: 60), before), [], "a reset rule does not run before the first reset")
+    expect(due(usage(session: 60), after), [], "a reset rule waits until the API sends the next reset time")
+    expect(due(usage(session: 3, sessionReset: "2026-11-11T10:00:00Z"), after), ["session@3"],
+           "a reset rule runs when the limit reset")
+    expect(due(usage(session: 5, sessionReset: "2026-11-11T10:00:00Z"), after), [], "a reset rule runs once")
+    let later = Usage.date("2026-11-11T10:01:00Z")!
+    expect(due(usage(session: 0, sessionReset: nil), later), ["session@0"],
+           "a reset rule runs when the API sends no new reset time")
+    expect(store.nextReset(usage(sessionReset: "2026-11-11T15:00:00Z")!, after: later),
+           Usage.date("2026-11-11T15:00:00Z"), "the next reset of an active reset rule")
+    expect(store.nextReset(usage(sessionReset: nil)!, after: later), nil,
+           "no next reset for an inactive rule or a limit without reset time")
+
+    let old = """
+        [{"id":"C9BE8CB6-6335-4FA8-B6DB-BCB77FEF9DDD","isEnabled":true,"limit":"weekly_all",
+          "threshold":80,"notify":true}]
+        """
+    let rules = try? JSONDecoder().decode([Rule].self, from: Data(old.utf8))
+    expect(rules?.first?.trigger, .threshold, "a rule of an older version is a threshold rule")
+}
+
 @MainActor func testRuleSummary() {
     expect(Rule(limit: .weekly, threshold: 80, notify: true).summary, "Weekly at 80% – Notification", "summary")
     let both = Rule(limit: .session, threshold: 95, notify: true, shortcut: Shortcut(id: "X", name: "Focus"))
     expect(both.summary, "5-hour at 95% – Notification and Shortcut “Focus”", "summary with two actions")
     expect(Rule(limit: .extra, threshold: 50, notify: false).summary, "Extra usage at 50% – No action",
            "summary without actions")
+    expect(Rule(limit: .session, trigger: .reset).summary, "5-hour resets – Notification", "summary of a reset rule")
 }
 
 // MARK: - Usage
@@ -239,6 +273,7 @@ func testDefaults(_ name: String) -> UserDefaults {
 }
 
 testRules()
+testResetRules()
 testRuleSummary()
 testLabels()
 testMoney()
