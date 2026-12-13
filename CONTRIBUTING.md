@@ -67,7 +67,7 @@ docker run --rm -v "$PWD":/work -w /work ghcr.io/realm/swiftlint:0.57.0 swiftlin
 
 ## Test
 
-The tests check the rules, the menu bar values, the texts of the limits, the version check and the list of shortcuts. CI runs them on each push and pull request. Run them before you commit:
+The tests check the rules, the menu bar values and their colors, what VoiceOver reads for the menu bar, the texts of the limits, the reset times, the responses of the usage API and when the app tries again, the Keychain item, the history, the version check and the list of shortcuts. CI runs them on each push and pull request. Run them before you commit:
 
 ```sh
 ./test.sh
@@ -75,7 +75,7 @@ The tests check the rules, the menu bar values, the texts of the limits, the ver
 
 `test.sh` compiles `Tests/main.swift` with the app code, without `Sources/main.swift`, and runs it in English with US formats. Add a test when you change the logic in `Usage.swift`, `Credentials.swift`, `Rules.swift`, `MenuBar.swift`, `History.swift` or `Updates.swift`.
 
-The tests do not cover the menu, the Settings window, notifications or running a shortcut. Build the app and check those changes in the app.
+The tests do not cover the menu, the Settings and History windows, notifications, running a shortcut or the timers. Build the app and check those changes in the app, also with VoiceOver (⌘F5) when you change what the app shows.
 
 ## Change the icon or the DMG window
 

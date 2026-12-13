@@ -4,7 +4,7 @@ ClaudeUsageBar is a macOS menu bar app. It shows how much of your Claude plan li
 
 <img src="docs/screenshot.png" width="257" alt="The menu bar shows 33% · 44%. Its menu lists the usage in two columns: 5-hour, 33% used, resets Wed 1:00 AM; Weekly, 44% used, resets Thu 11:00 PM; Updated 9:52 PM. Below are Refresh Now, Auto Refresh, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
 
-By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
+By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. A value turns orange from 80 % used and red from 95 % used. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
 
 The menu shows:
 
@@ -12,8 +12,9 @@ The menu shows:
 - The extra usage and its cap, if extra usage is on.
 - The time of the last update. If it is more than an hour ago, the menu also shows how long ago it was, for example `6:18 PM (2 hours ago)`.
 - An error message, if the last update failed. The menu bar then shows a warning triangle instead of the gauge, and the values of the last good update dimmed.
+- **Run claude in Terminal**, if the login of Claude Code expired.
 
-[Rules](#rules) can show a notification or run a shortcut when a limit reaches a threshold.
+[Rules](#rules) can show a notification or run a shortcut when a limit reaches a threshold or resets. **History…** shows the usage of the last 30 days in charts.
 
 The app is in English and German. It uses the language, time format and number format of your Mac.
 
@@ -102,6 +103,15 @@ The shortcut gets a JSON file as its input, for example:
 ```
 
 `event` is `threshold` or `reset`. A reset rule has no `threshold`, and `resetsAt` is the next reset. `limit` is `session` (5-hour), `weekly_all` (weekly), `weekly_scoped` (weekly, single model) or `extra` (extra usage). To use the values in the shortcut, add the **Get Dictionary from Input** action. If a shortcut or a notification fails, the menu shows the error.
+
+## Privacy
+
+The app has no account, no analytics and no server of its own.
+
+- **What it reads:** the `Claude Code-credentials` item in your Keychain, with the `security` command. It uses only the access token and its expiry date. It never writes to the item and never sees your password.
+- **What it sends:** the access token to `api.anthropic.com`, to get your usage. If **Check for Updates Automatically** is on, it also asks `api.github.com` once a day for the latest release, without any data about you. The [Internet Access Policy](InternetAccessPolicy.plist) lists both connections for firewalls such as Little Snitch.
+- **What it saves on your Mac:** the settings and the rules in the app's preferences (`de.marcgoertz.ClaudeUsageBar`), and the usage history of the last 30 days in `~/Library/Application Support/ClaudeUsageBar/history.json`. To remove everything, quit the app, delete it, and delete that folder and `~/Library/Preferences/de.marcgoertz.ClaudeUsageBar.plist`.
+- **What it runs:** the shortcuts of your rules, with the `shortcuts` command, and, when you choose **Run claude in Terminal**, a small script in the temporary folder that runs `claude`.
 
 ## Troubleshooting
 
