@@ -51,6 +51,7 @@ To use a custom menu bar icon, put a `claude-icon.png` file in the repository ro
 
 - **Refresh Now** (⌘R) gets the usage data immediately.
 - The app also gets new data 10 seconds after the Mac wakes from sleep, if **Auto Refresh** is on.
+- If an update fails because the Mac is offline or the usage API is busy, the app tries again after 1 minute, then after 2, 4, 8 minutes and so on, but not later than the next auto refresh. The menu shows the time of the next try. If the API sends a time to wait, the app waits that long.
 - **Settings…** (⌘,) opens the settings, with the panes **General** and **Rules**.
 - **Download Version …** shows when a new version is available. It opens the release on GitHub.
 - **About ClaudeUsageBar** shows the version, the license and a link to the website of the developer.
@@ -100,7 +101,9 @@ The shortcut gets a JSON file as its input, for example:
 | --- | --- | --- |
 | Claude Code Keychain credentials unavailable | The app cannot read the Keychain item. | Log in to Claude Code. Make sure that you allowed Keychain access. |
 | Token expired - run claude to refresh it | The OAuth token is not valid anymore. | Run `claude` once. Claude Code then gets a new token. |
-| Usage API returned HTTP … | The usage API sent an error. | Try again later. |
+| Usage API returned HTTP … | The usage API sent an error. | Try again later. For a server error (HTTP 500 to 599), the app tries again itself. |
+| The usage API is busy (HTTP 429). | The app asked for data too often. | Wait. The app tries again itself. Choose a longer **Auto Refresh** interval if this happens often. |
+| Usage API request failed: … | The app could not connect, for example because the Mac is offline. | Check the network connection. The app tries again itself. |
 | Notifications are off for ClaudeUsageBar. … | A rule tried to show a notification, but notifications are off. | Turn on notifications for ClaudeUsageBar in **System Settings → Notifications**. |
 | Shortcut “…” failed: … | A rule could not run its shortcut, for example because you deleted or renamed it. | Edit the rule and choose the shortcut again. Run the shortcut in the Shortcuts app to see its own errors. |
 

@@ -25,6 +25,8 @@
 "Claude Code Keychain credentials unavailable" = "Zugangsdaten von Claude Code im Schlüsselbund nicht verfügbar";
 "Token expired - run claude to refresh it" = "Token abgelaufen – führe claude aus, um es zu erneuern";
 "Usage API returned HTTP %lld" = "Nutzungs-API meldet HTTP %lld";
+"The usage API is busy (HTTP 429)." = "Die Nutzungs-API ist ausgelastet (HTTP 429).";
+"Next try at %@." = "Nächster Versuch um %@.";
 "Invalid usage response" = "Ungültige Antwort der Nutzungs-API";
 "Usage API request failed: %@" = "Anfrage an die Nutzungs-API fehlgeschlagen: %@";
 "Launch at Login could not be changed." = "„Bei der Anmeldung öffnen“ konnte nicht geändert werden.";

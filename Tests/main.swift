@@ -108,6 +108,33 @@ func testDefaults(_ name: String) -> UserDefaults {
     expect(usage?.percent(.extra), 25, "the extra usage in percent")
 }
 
+@MainActor func testResponses() {
+    func describe(_ response: UsageResponse) -> String {
+        switch response {
+        case .usage(let usage): "usage \(usage.limits.count)"
+        case .retry(let message, let after): "retry \(after.map { "\(Int($0))" } ?? "-"): \(message)"
+        case .failure(let message): "failure: \(message)"
+        }
+    }
+    let body = Data(#"{"limits":[{"kind":"session","percent":1}],"spend":null}"#.utf8)
+    expect(describe(.from(status: 200, body: body)), "usage 1", "a good response")
+    expect(describe(.from(status: 200, body: Data("<html>".utf8))), "failure: Invalid usage response",
+           "a response that is not JSON")
+    expect(describe(.from(status: 401, body: Data())), "failure: Token expired - run claude to refresh it",
+           "an expired token does not retry")
+    expect(describe(.from(status: 429, body: Data(), retryAfter: "120")),
+           "retry 120: The usage API is busy (HTTP 429).", "a busy API retries after the Retry-After delay")
+    expect(describe(.from(status: 429, body: Data(), retryAfter: "Wed, 21 Oct 2026 07:28:00 GMT")),
+           "retry -: The usage API is busy (HTTP 429).", "a Retry-After date uses the normal delay")
+    expect(describe(.from(status: 503, body: Data())), "retry -: Usage API returned HTTP 503", "a server error retries")
+    expect(describe(.from(status: 404, body: Data())), "failure: Usage API returned HTTP 404",
+           "a client error does not retry")
+    expect(describe(.from(error: URLError(.notConnectedToInternet))).hasPrefix("retry -: Usage API request failed"),
+           true, "a network error retries")
+    let delays = (1...6).map { Int(UsageResponse.retryDelay(attempt: $0, limit: 30 * 60) / 60) }
+    expect(delays, [1, 2, 4, 8, 16, 30], "the delay doubles up to the auto refresh interval")
+}
+
 // MARK: - Menu bar
 
 @MainActor func testMenuBar() {
@@ -172,6 +199,7 @@ testRules()
 testRuleSummary()
 testLabels()
 testMoney()
+testResponses()
 testMenuBar()
 testUpdatedText()
 testUpdates()

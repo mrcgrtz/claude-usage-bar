@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - After a failed update, the menu bar shows the last values dimmed, and the tooltip says when they are from.
 - The menu shows how old the last update is, if it is more than an hour ago.
+- After a network error, a busy usage API (HTTP 429) or a server error, the app tries again after 1, 2, 4, 8 … minutes, up to the auto refresh interval. The menu shows the time of the next try.
 
 ### Changed
 
