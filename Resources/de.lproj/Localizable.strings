@@ -33,9 +33,6 @@
 /* Menu items */
 "Download Version %@…" = "Version %@ herunterladen …";
 "Refresh Now" = "Jetzt aktualisieren";
-"Auto Refresh" = "Automatisch aktualisieren";
-"Off" = "Aus";
-"Every %lld Minutes" = "Alle %lld Minuten";
 "Settings…" = "Einstellungen …";
 "About ClaudeUsageBar" = "Über ClaudeUsageBar";
 "Released under the MIT License." = "Veröffentlicht unter der MIT-Lizenz.";
@@ -46,6 +43,10 @@
 "Launch at Login" = "Bei der Anmeldung öffnen";
 "Check for Updates Automatically" = "Automatisch nach Updates suchen";
 "Startup and Updates" = "Start und Updates";
+"Usage Data" = "Nutzungsdaten";
+"Auto Refresh" = "Automatisch aktualisieren";
+"Off" = "Aus";
+"Every %lld Minutes" = "Alle %lld Minuten";
 "Menu Bar" = "Menüleiste";
 "Limits" = "Limits";
 "Show" = "Anzeigen";

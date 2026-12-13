@@ -11,8 +11,9 @@ enum MenuBar {
     }
 
     /// The 5-hour and the weekly limit show by default, as in the versions before this setting.
+    /// The other settings get their defaults here too, because the app registers them once at launch.
     static func registerDefaults(_ defaults: UserDefaults = .standard) {
-        var values: [String: Any] = [showsLeftKey: false, Updates.enabledKey: true]
+        var values: [String: Any] = [showsLeftKey: false, Updates.enabledKey: true, AutoRefresh.key: 30]
         for limit in Rule.Limit.allCases {
             values[key(limit)] = limit == .session || limit == .weekly
         }

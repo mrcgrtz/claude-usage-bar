@@ -36,6 +36,7 @@ private struct GeneralPane: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @AppStorage(Updates.enabledKey) private var checkForUpdates = true
     @AppStorage(MenuBar.showsLeftKey) private var showsLeft = false
+    @AppStorage(AutoRefresh.key) private var refreshMinutes = 30
 
     var body: some View {
         // Group boxes with a title, as in the settings of other Mac apps.
@@ -51,6 +52,17 @@ private struct GeneralPane: View {
                     ))
                     Toggle("Check for Updates Automatically", isOn: $checkForUpdates)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(8)
+            }
+
+            GroupBox("Usage Data") {
+                Picker("Auto Refresh", selection: $refreshMinutes) {
+                    ForEach(AutoRefresh.options, id: \.self) { minutes in
+                        Text(AutoRefresh.name(minutes)).tag(minutes)
+                    }
+                }
+                .fixedSize()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(8)
             }
@@ -259,6 +271,19 @@ struct RuleEditor: View {
         .padding(20)
         .frame(width: 420)
         .task { shortcuts = await Shortcuts.all() }
+    }
+}
+
+// MARK: - Auto refresh
+
+/// How often the app gets new usage data. The app also gets new data after the Mac wakes from sleep.
+enum AutoRefresh {
+    static let key = "refreshMinutes"
+    /// 0 turns Auto Refresh off.
+    static let options = [0, 5, 10, 20, 30, 60]
+
+    static func name(_ minutes: Int) -> String {
+        minutes == 0 ? String(localized: "Off") : String(localized: "Every \(minutes) Minutes")
     }
 }
 
