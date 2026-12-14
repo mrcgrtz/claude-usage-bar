@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     private var item: NSStatusItem!
     private var usage: Usage?
     private var errorMessage: String?
-    private var lastUpdated: String?
+    private var lastUpdated: Date?
     private var inFlight = false
     private var timer: Timer?
     /// The interval of the timer, so that the timer changes only when the user chooses another interval.
@@ -93,7 +93,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         }
         item.button?.image = Self.icon(warning: errorMessage != nil)
         item.button?.title = title
-        item.button?.toolTip = errorMessage ?? MenuBar.toolTip()
+        // After a failed update, the values are from an earlier update, so they show dimmed.
+        item.button?.appearsDisabled = errorMessage != nil && usage != nil
+        var toolTip = errorMessage ?? MenuBar.toolTip()
+        if errorMessage != nil, let lastUpdated {
+            toolTip += "\n" + String(localized: "Values from \(MenuBar.updatedText(lastUpdated))")
+        }
+        item.button?.toolTip = toolTip
     }
 
     // MARK: Fetch
@@ -103,7 +109,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         errorMessage = message
         if let data {
             usage = data
-            lastUpdated = Date().formatted(date: .omitted, time: .shortened)
+            lastUpdated = Date()
             runRules(data)
         }
         updateTitle()
@@ -244,7 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
                 menu.addInfo(rows: rows)
             }
             menu.addItem(.separator())
-            menu.addInfo(rows: [(String(localized: "Updated"), lastUpdated ?? "-")])
+            menu.addInfo(rows: [(String(localized: "Updated"), lastUpdated.map { MenuBar.updatedText($0) } ?? "-")])
         }
         if let errorMessage {
             menu.addInfo(errorMessage)

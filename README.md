@@ -10,8 +10,8 @@ The menu shows:
 
 - Each limit, the percentage that you used, and the time when it resets.
 - The extra usage and its cap, if extra usage is on.
-- The time of the last update.
-- An error message, if the last update failed. The menu bar then shows a warning triangle instead of the gauge.
+- The time of the last update. If it is more than an hour ago, the menu also shows how long ago it was, for example `6:18 PM (2 hours ago)`.
+- An error message, if the last update failed. The menu bar then shows a warning triangle instead of the gauge, and the values of the last good update dimmed.
 
 [Rules](#rules) can show a notification or run a shortcut when a limit reaches a threshold.
 
