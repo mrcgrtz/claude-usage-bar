@@ -79,11 +79,13 @@ The tests do not cover the menu, the Settings and History windows, notifications
 
 ## Change the icon or the DMG window
 
+The app icon is `AppIcon.icns`, and the background of the DMG window is `DMGBackground.tiff`. Scripts draw both files:
+
 1. Edit `scripts/make-icon.swift` or `scripts/make-dmg-background.swift`.
 2. Run the script from the repository root, for example `swift scripts/make-dmg-background.swift`.
 3. Commit the script and the file that it writes.
 
-If you move the icons in the DMG background, also change their positions in `scripts/make-dmg-layout.sh`. Run it on a Mac with `scripts/make-dmg-layout.sh` and commit `DMGLayout.DS_Store`.
+The layout of the DMG window is `DMGLayout.DS_Store`. If you move the icons in the DMG background, also change their positions in `scripts/make-dmg-layout.sh`. Run it on a Mac with `scripts/make-dmg-layout.sh`. Finder then opens the window for a short time and the script saves the new layout. Commit `DMGLayout.DS_Store`.
 
 ## Translations
 
@@ -104,4 +106,14 @@ If you change a text in the code, also change its key in the German file. Otherw
 
 ## Release
 
-The README has the release steps. In short: change the version in `Info.plist`, move the **Unreleased** entries in `CHANGELOG.md` to the new version, commit, and push a version tag such as `v0.4`. GitHub then builds the DMG and makes the release.
+GitHub builds the release when you push a version tag:
+
+1. In `Info.plist`, change `CFBundleShortVersionString` to the new version and add 1 to `CFBundleVersion`. In `CHANGELOG.md`, move the **Unreleased** entries to the new version.
+2. Commit the change on `main`, then tag and push it:
+
+   ```sh
+   git tag v0.8
+   git push origin main v0.8
+   ```
+
+The release workflow checks that the tag matches the version in `Info.plist`, runs `./build.sh --dmg` and makes a GitHub release with the DMG. The release notes are the section of the version in `CHANGELOG.md`.

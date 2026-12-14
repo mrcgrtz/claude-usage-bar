@@ -44,11 +44,9 @@ To start the app when you log in, turn on **Launch at Login** in **Settings…**
 ./test.sh             # Runs the tests
 ```
 
-The app icon is `AppIcon.icns`. To change it, edit `scripts/make-icon.swift` and run `swift scripts/make-icon.swift` from the repository root.
-
-The DMG window background is `DMGBackground.tiff`. To change it, edit `scripts/make-dmg-background.swift` and run `swift scripts/make-dmg-background.swift` from the repository root. The window layout is `DMGLayout.DS_Store`. If you move the icons in the picture, change their positions in `scripts/make-dmg-layout.sh` and run it on a Mac. Finder then opens the window for a short time and the script saves the new layout.
-
 To use a custom menu bar icon, put a `claude-icon.png` file in the repository root before you build. Use a black icon on a transparent background. macOS changes its colour for light and dark menu bars.
+
+To change the code, the app icon or the DMG window, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use
 
@@ -131,20 +129,6 @@ The app has no account, no analytics and no server of its own.
 | Shortcut “…” failed: … | A rule could not run its shortcut, for example because you deleted or renamed it. | Edit the rule and choose the shortcut again. Run the shortcut in the Shortcuts app to see its own errors. |
 
 If the shortcut menu of a rule shows only **None**, close the rule with **Cancel** and open it again. The app loads your shortcuts when the rule opens, which can take a second.
-
-## Release
-
-GitHub builds the release when you push a version tag:
-
-1. In `Info.plist`, change `CFBundleShortVersionString` to the new version and add 1 to `CFBundleVersion`. In `CHANGELOG.md`, move the **Unreleased** entries to the new version.
-2. Commit the change on `main`, then tag and push it:
-
-   ```sh
-   git tag v0.4
-   git push origin main v0.4
-   ```
-
-The release workflow checks that the tag matches the version in `Info.plist`, runs `./build.sh --dmg` and makes a GitHub release with the DMG. The release notes are the section of the version in `CHANGELOG.md`.
 
 ## License
 
