@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **History…** (⌘Y) in the menu: a chart of each limit over the last 24 hours, 7 days or 30 days.
 - Rules can run when a limit resets: choose **When: Limit Resets** in a rule. The input of a shortcut has the new field `event`.
 - **Show Time Until Reset** in **Settings… → General**: the menu shows when a limit resets as the time left, for example “resets in 1 hr, 40 min”. It is off by default.
 - **Color Values by Usage**: the menu bar shows a value in orange from 80 % used and in red from 95 % used. It is on by default, and you can turn it off in **Settings… → General**.

@@ -52,6 +52,7 @@ To use a custom menu bar icon, put a `claude-icon.png` file in the repository ro
 - **Refresh Now** (⌘R) gets the usage data immediately.
 - The app also gets new data 10 seconds after the Mac wakes from sleep, if **Auto Refresh** is on.
 - If an update fails because the Mac is offline or the usage API is busy, the app tries again after 1 minute, then after 2, 4, 8 minutes and so on, but not later than the next auto refresh. The menu shows the time of the next try. If the API sends a time to wait, the app waits that long.
+- **History…** (⌘Y) opens the usage history: a chart for each limit over the last 24 hours, 7 days or 30 days. Hold the pointer over a chart to see the value at that time. The app saves the usage at each update, only while it runs, and keeps it for 30 days in `~/Library/Application Support/ClaudeUsageBar/history.json`. The history never leaves your Mac.
 - **Settings…** (⌘,) opens the settings, with the panes **General** and **Rules**.
 - **Download Version …** shows when a new version is available. It opens the release on GitHub.
 - **About ClaudeUsageBar** shows the version, the license and a link to the website of the developer.

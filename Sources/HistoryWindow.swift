@@ -1,0 +1,169 @@
+import AppKit
+import Charts
+import SwiftUI
+
+// MARK: - History window
+
+@MainActor
+enum HistoryWindow {
+    static func make(store: HistoryStore) -> NSWindow {
+        let controller = NSHostingController(rootView: HistoryView(store: store))
+        controller.sizingOptions = .preferredContentSize
+        let window = NSWindow(contentViewController: controller)
+        window.title = String(localized: "Usage History")
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        return window
+    }
+}
+
+/// One small chart for each limit, so that the lines of different limits never cross.
+struct HistoryView: View {
+    enum Range: Int, CaseIterable, Identifiable {
+        case day = 1, week = 7, month = 30
+
+        var id: Self { self }
+
+        var name: String {
+            switch self {
+            case .day: String(localized: "24 Hours")
+            case .week: String(localized: "7 Days")
+            case .month: String(localized: "30 Days")
+            }
+        }
+    }
+
+    @ObservedObject var store: HistoryStore
+    @State private var range = Range.week
+
+    var body: some View {
+        let start = Date().addingTimeInterval(-Double(range.rawValue) * 24 * 60 * 60)
+        let charts = Rule.Limit.allCases
+            .map { (limit: $0, points: store.points($0, since: start)) }
+            .filter { !$0.points.isEmpty }
+        VStack(alignment: .leading, spacing: 20) {
+            Picker("Range", selection: $range) {
+                ForEach(Range.allCases) { Text($0.name).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .fixedSize()
+            .frame(maxWidth: .infinity)
+
+            if charts.isEmpty {
+                ContentUnavailableView(
+                    "No History Yet", systemImage: "chart.xyaxis.line",
+                    description: Text("The app saves the usage at each update, for 30 days.")
+                )
+                .frame(maxWidth: .infinity, minHeight: 200)
+            } else {
+                ForEach(charts, id: \.limit) { chart in
+                    LimitChart(name: chart.limit.name, points: chart.points, start: start)
+                }
+                Text("The app saves the usage only while it runs, so the history can have gaps.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(20)
+        .frame(width: 560)
+    }
+}
+
+/// The used percentage of one limit over time, with a crosshair and the value under the pointer.
+private struct LimitChart: View {
+    let name: String
+    let points: [HistoryStore.Point]
+    let start: Date
+    @State private var selection: Date?
+
+    /// The point nearest to the pointer.
+    private var selected: HistoryStore.Point? {
+        guard let selection else { return nil }
+        return points.min { abs($0.date.timeIntervalSince(selection)) < abs($1.date.timeIntervalSince(selection)) }
+    }
+
+    /// A segment with one point has no line, so it shows as a dot.
+    private var singlePoints: [HistoryStore.Point] {
+        Dictionary(grouping: points, by: \.segment).values.filter { $0.count == 1 }.flatMap { $0 }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(name).font(.headline)
+                Spacer()
+                if let last = points.last {
+                    Text("Now \(last.percent.percentText)")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Chart {
+                ForEach(points) { point in
+                    LineMark(
+                        x: .value("Time", point.date),
+                        y: .value("Used", point.percent),
+                        series: .value("Segment", point.segment)
+                    )
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(Color.accentColor)
+                }
+                ForEach(singlePoints) { point in
+                    PointMark(x: .value("Time", point.date), y: .value("Used", point.percent))
+                        .symbolSize(30)
+                        .foregroundStyle(Color.accentColor)
+                }
+                if let selected {
+                    RuleMark(x: .value("Time", selected.date))
+                        .lineStyle(StrokeStyle(lineWidth: 1))
+                        .foregroundStyle(Color.secondary.opacity(0.6))
+                    PointMark(x: .value("Time", selected.date), y: .value("Used", selected.percent))
+                        .symbolSize(70)
+                        .foregroundStyle(Color.accentColor)
+                        .annotation(
+                            position: .top, spacing: 4,
+                            overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
+                        ) {
+                            Tooltip(point: selected)
+                        }
+                }
+            }
+            .chartXScale(domain: start...Date())
+            .chartYScale(domain: 0...100)
+            .chartYAxis {
+                AxisMarks(position: .leading, values: [0, 50, 100]) { value in
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                        .foregroundStyle(Color(nsColor: .separatorColor))
+                    AxisValueLabel { Text((value.as(Double.self) ?? 0).percentText) }
+                }
+            }
+            .chartXAxis {
+                AxisMarks { _ in
+                    // Solid, thin and in the separator color, so that the grid stays behind the line.
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                        .foregroundStyle(Color(nsColor: .separatorColor))
+                    AxisValueLabel()
+                }
+            }
+            .chartXSelection(value: $selection)
+            .frame(height: 110)
+        }
+    }
+}
+
+private struct Tooltip: View {
+    let point: HistoryStore.Point
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(point.percent.percentText).font(.callout.bold()).monospacedDigit()
+            Text(point.date.formatted(.dateTime.weekday(.abbreviated).hour().minute()))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+    }
+}
