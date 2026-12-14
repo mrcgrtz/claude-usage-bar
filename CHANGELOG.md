@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Show Time Until Reset** in **Settings… → General**: the menu shows when a limit resets as the time left, for example “resets in 1 hr, 40 min”. It is off by default.
 - **Color Values by Usage**: the menu bar shows a value in orange from 80 % used and in red from 95 % used. It is on by default, and you can turn it off in **Settings… → General**.
 - After a failed update, the menu bar shows the last values dimmed, and the tooltip says when they are from.
 - The menu shows how old the last update is, if it is more than an hour ago.

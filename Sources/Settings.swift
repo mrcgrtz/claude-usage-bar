@@ -37,6 +37,7 @@ private struct GeneralPane: View {
     @AppStorage(Updates.enabledKey) private var checkForUpdates = true
     @AppStorage(MenuBar.showsLeftKey) private var showsLeft = false
     @AppStorage(MenuBar.colorsKey) private var colors = true
+    @AppStorage(ResetTime.showsTimeLeftKey) private var showsTimeLeft = false
     @AppStorage(AutoRefresh.key) private var refreshMinutes = 30
 
     var body: some View {
@@ -58,12 +59,15 @@ private struct GeneralPane: View {
             }
 
             GroupBox("Usage Data") {
-                Picker("Auto Refresh", selection: $refreshMinutes) {
-                    ForEach(AutoRefresh.options, id: \.self) { minutes in
-                        Text(AutoRefresh.name(minutes)).tag(minutes)
+                VStack(alignment: .leading, spacing: 8) {
+                    Picker("Auto Refresh", selection: $refreshMinutes) {
+                        ForEach(AutoRefresh.options, id: \.self) { minutes in
+                            Text(AutoRefresh.name(minutes)).tag(minutes)
+                        }
                     }
+                    .fixedSize()
+                    Toggle("Show Time Until Reset", isOn: $showsTimeLeft)
                 }
-                .fixedSize()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(8)
             }

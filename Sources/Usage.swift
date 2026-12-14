@@ -94,6 +94,43 @@ extension Usage.Limit {
     }
 }
 
+extension Usage {
+    private nonisolated(unsafe) static let isoParsers: [ISO8601DateFormatter] = {
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return [fractional, ISO8601DateFormatter()]
+    }()
+
+    /// A time of the API, for example "2026-11-14T22:20:00.123Z", with or without fractions of a second.
+    static func date(_ iso: String?) -> Date? {
+        guard let iso else { return nil }
+        return isoParsers.lazy.compactMap { $0.date(from: iso) }.first
+    }
+}
+
+// MARK: - Reset times
+
+/// When a limit resets: the time, for example "Wed 1:00 AM", or the time left, for example "in 1 hr, 40 min".
+enum ResetTime {
+    static let showsTimeLeftKey = "showsTimeUntilReset"
+
+    static func text(_ date: Date?, timeLeft: Bool, now: Date = Date()) -> String {
+        guard let date else { return String(localized: "unknown") }
+        if timeLeft {
+            // Whole minutes, rounded up, so that the limit never resets before the time in the menu.
+            let minutes = max(1, (date.timeIntervalSince(now) / 60).rounded(.up))
+            let left = Duration.seconds(minutes * 60)
+                .formatted(.units(allowed: [.days, .hours, .minutes], width: .abbreviated, maximumUnitCount: 2))
+            return String(localized: "in \(left)")
+        }
+        // The format style follows the 12- or 24-hour setting and the language of the Mac.
+        if Calendar.current.isDate(date, inSameDayAs: now) {
+            return date.formatted(.dateTime.hour().minute())
+        }
+        return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+    }
+}
+
 extension Double {
     /// A percentage from 0 to 100 in the number format of the Mac, for example "42 %" in German.
     var percentText: String {

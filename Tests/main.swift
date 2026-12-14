@@ -185,6 +185,22 @@ func testDefaults(_ name: String) -> UserDefaults {
 }
 
 /// The time format of macOS puts a narrow no-break space before AM and PM.
+@MainActor func testResetTime() {
+    let now = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 21, minute: 30))!
+    let soon = now.addingTimeInterval(100 * 60 - 30)
+    expect(ResetTime.text(soon, timeLeft: false, now: now), "11:09\u{202F}PM", "the reset time today")
+    expect(ResetTime.text(soon, timeLeft: true, now: now), "in 1 hr, 40 min", "the time left, rounded up")
+    let later = now.addingTimeInterval((3 * 24 + 2) * 60 * 60)
+    expect(ResetTime.text(later, timeLeft: false, now: now), "Sat 11:30\u{202F}PM", "the reset time on another day")
+    expect(ResetTime.text(later, timeLeft: true, now: now), "in 3 days, 2 hr", "days and hours left")
+    expect(ResetTime.text(now.addingTimeInterval(-60), timeLeft: true, now: now), "in 1 min",
+           "a reset time that already passed")
+    expect(ResetTime.text(nil, timeLeft: true, now: now), "unknown", "no reset time")
+    expect(Usage.date("2026-11-14T22:20:00.123456Z") != nil, true, "a time with fractions of a second")
+    expect(Usage.date("2026-11-14T22:20:00Z") != nil, true, "a time without fractions of a second")
+}
+
+/// The time format of macOS puts a narrow no-break space before AM and PM.
 @MainActor func testUpdatedText() {
     let now = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 11, hour: 21, minute: 30))!
     expect(MenuBar.updatedText(now.addingTimeInterval(-20 * 60), now: now), "9:10\u{202F}PM", "a recent update")
@@ -231,6 +247,7 @@ testCredentials()
 testMenuBar()
 testSeverity()
 testUpdatedText()
+testResetTime()
 testUpdates()
 testShortcuts()
 print(failures == 0 ? "All tests passed." : "\(failures) tests failed.")

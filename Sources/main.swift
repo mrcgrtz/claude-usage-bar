@@ -153,21 +153,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
 
     // MARK: Menu
 
-    private static let isoParsers: [ISO8601DateFormatter] = {
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return [fractional, ISO8601DateFormatter()]
-    }()
-
     private func resetTime(_ iso: String?) -> String {
-        guard let iso, let date = Self.isoParsers.lazy.compactMap({ $0.date(from: iso) }).first else {
-            return String(localized: "unknown")
-        }
-        // The format style follows the 12- or 24-hour setting and the language of the Mac.
-        if Calendar.current.isDateInToday(date) {
-            return date.formatted(.dateTime.hour().minute())
-        }
-        return date.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        ResetTime.text(Usage.date(iso), timeLeft: UserDefaults.standard.bool(forKey: ResetTime.showsTimeLeftKey))
     }
 
     @discardableResult
