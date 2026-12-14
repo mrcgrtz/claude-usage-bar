@@ -79,11 +79,13 @@ The tests do not cover the menu, the Settings and History windows, notifications
 
 ## Change the icon or the DMG window
 
+The app icon is `AppIcon.icns`, and the background of the DMG window is `DMGBackground.tiff`. Scripts draw both files:
+
 1. Edit `scripts/make-icon.swift` or `scripts/make-dmg-background.swift`.
 2. Run the script from the repository root, for example `swift scripts/make-dmg-background.swift`.
 3. Commit the script and the file that it writes.
 
-If you move the icons in the DMG background, also change their positions in `scripts/make-dmg-layout.sh`. Run it on a Mac with `scripts/make-dmg-layout.sh` and commit `DMGLayout.DS_Store`.
+The layout of the DMG window is `DMGLayout.DS_Store`. If you move the icons in the DMG background, also change their positions in `scripts/make-dmg-layout.sh`. Run it on a Mac with `scripts/make-dmg-layout.sh`. Finder then opens the window for a short time and the script saves the new layout. Commit `DMGLayout.DS_Store`.
 
 ## Translations
 

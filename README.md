@@ -44,11 +44,9 @@ To start the app when you log in, turn on **Launch at Login** in **Settings…**
 ./test.sh             # Runs the tests
 ```
 
-The app icon is `AppIcon.icns`. To change it, edit `scripts/make-icon.swift` and run `swift scripts/make-icon.swift` from the repository root.
-
-The DMG window background is `DMGBackground.tiff`. To change it, edit `scripts/make-dmg-background.swift` and run `swift scripts/make-dmg-background.swift` from the repository root. The window layout is `DMGLayout.DS_Store`. If you move the icons in the picture, change their positions in `scripts/make-dmg-layout.sh` and run it on a Mac. Finder then opens the window for a short time and the script saves the new layout.
-
 To use a custom menu bar icon, put a `claude-icon.png` file in the repository root before you build. Use a black icon on a transparent background. macOS changes its colour for light and dark menu bars.
+
+To change the code, the app icon or the DMG window, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use
 
