@@ -146,19 +146,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     // The app has no windows of its own, so it must come to the front for the About window.
     @objc private func showAbout() {
         NSApp.activate()
-        // The credits show below the copyright: the license and a link to the website of the developer.
+        // The credits show below the copyright: the license, and links to the website of the developer
+        // and to the source code on GitHub.
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center
         let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+        let text: [NSAttributedString.Key: Any] = [
+            .font: font, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: paragraph
+        ]
         let credits = NSMutableAttributedString(
-            string: String(localized: "Released under the MIT License.") + "\n",
-            attributes: [.font: font, .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: paragraph]
+            string: String(localized: "Released under the MIT License.") + "\n", attributes: text
         )
-        credits.append(NSAttributedString(string: "marcgoertz.de", attributes: [
-            .link: URL(string: "https://marcgoertz.de")!,
-            .font: font,
-            .paragraphStyle: paragraph
-        ]))
+        let links = [
+            ("marcgoertz.de", "https://marcgoertz.de"),
+            ("GitHub", "https://github.com/mrcgrtz/claude-usage-bar")
+        ]
+        for (index, (title, url)) in links.enumerated() {
+            if index > 0 {
+                credits.append(NSAttributedString(string: " · ", attributes: text))
+            }
+            credits.append(NSAttributedString(string: title, attributes: [
+                .link: URL(string: url)!, .font: font, .paragraphStyle: paragraph
+            ]))
+        }
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 
