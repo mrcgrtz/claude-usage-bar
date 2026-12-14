@@ -104,4 +104,14 @@ If you change a text in the code, also change its key in the German file. Otherw
 
 ## Release
 
-The README has the release steps. In short: change the version in `Info.plist`, move the **Unreleased** entries in `CHANGELOG.md` to the new version, commit, and push a version tag such as `v0.4`. GitHub then builds the DMG and makes the release.
+GitHub builds the release when you push a version tag:
+
+1. In `Info.plist`, change `CFBundleShortVersionString` to the new version and add 1 to `CFBundleVersion`. In `CHANGELOG.md`, move the **Unreleased** entries to the new version.
+2. Commit the change on `main`, then tag and push it:
+
+   ```sh
+   git tag v0.8
+   git push origin main v0.8
+   ```
+
+The release workflow checks that the tag matches the version in `Info.plist`, runs `./build.sh --dmg` and makes a GitHub release with the DMG. The release notes are the section of the version in `CHANGELOG.md`.
