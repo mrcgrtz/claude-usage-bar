@@ -5,24 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.8] - 2026-12-14
+
 ### Added
 
-- The About window links to the source code on GitHub.
-- VoiceOver support: the menu bar item reads each value with the name of its limit and its color (high or critical), each row of the menu is one item, the **Active** checkboxes in the Rules pane read their rule, and the charts in **History…** have a summary and an audio graph.
 - **History…** (⌘Y) in the menu: a chart of each limit over the last 24 hours, 7 days or 30 days.
 - Rules can run when a limit resets: choose **When: Limit Resets** in a rule. The input of a shortcut has the new field `event`.
-- **Show Time Until Reset** in **Settings… → General**: the menu shows when a limit resets as the time left, for example “resets in 1 hr, 40 min”. It is off by default.
 - **Color Values by Usage**: the menu bar shows a value in orange from 80 % used and in red from 95 % used. It is on by default, and you can turn it off in **Settings… → General**.
+- **Show Time Until Reset** in **Settings… → General**: the menu shows when a limit resets as the time left, for example “resets in 1 hr, 40 min”. It is off by default.
 - After a failed update, the menu bar shows the last values dimmed, and the tooltip says when they are from.
 - The menu shows how old the last update is, if it is more than an hour ago.
 - After a network error, a busy usage API (HTTP 429) or a server error, the app tries again after 1, 2, 4, 8 … minutes, up to the auto refresh interval. The menu shows the time of the next try.
-
 - **Run claude in Terminal** in the menu when the login of Claude Code expired. The app updates by itself as soon as Claude Code saved a new token.
+- VoiceOver support: the menu bar item reads each value with the name of its limit and its color (high or critical), each row of the menu is one item, the **Active** checkboxes in the Rules pane read their rule, and the charts in **History…** have a summary and an audio graph.
+- The About window links to the source code on GitHub.
 
 ### Changed
 
-- The app sees an expired login in the Keychain item and does not send the old token to the API.
 - **Auto Refresh** moved from the menu to **Settings… → General**.
+- The app sees an expired login in the Keychain item and does not send the old token to the API.
 
 ## [0.7] - 2026-12-08
 
@@ -94,7 +95,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - README with a screenshot, and changelog.
 - SwiftLint check in GitHub Actions.
 
-[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.7...main
+[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.8...main
+[0.8]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.8
 [0.7]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.7
 [0.6]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.6
 [0.5]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.5
