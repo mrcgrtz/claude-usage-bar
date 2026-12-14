@@ -6,15 +6,14 @@ import UserNotifications
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUserNotificationCenterDelegate {
-    private let settingsKey = "refreshMinutes"
-    private let refreshOptions = [5, 10, 20, 30, 60]
-
     private var item: NSStatusItem!
     private var usage: Usage?
     private var errorMessage: String?
     private var lastUpdated: String?
     private var inFlight = false
     private var timer: Timer?
+    /// The interval of the timer, so that the timer changes only when the user chooses another interval.
+    private var timerMinutes = 0
     private let rules = RuleStore()
     private var ruleError: String?
     private var settingsWindow: NSWindow?
@@ -22,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     private var updateTimer: Timer?
 
     private var refreshMinutes: Int {
-        UserDefaults.standard.object(forKey: settingsKey) as? Int ?? 30
+        UserDefaults.standard.integer(forKey: AutoRefresh.key)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -52,12 +51,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateTitle() }
+            MainActor.assumeIsolated {
+                self?.updateTitle()
+                self?.setAutoRefresh()
+            }
         }
 
         updateTitle()
         refresh()
-        setAutoRefresh(refreshMinutes)
+        setAutoRefresh()
         startUpdateChecks()
     }
 
@@ -165,8 +167,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
 
     // MARK: Auto refresh
 
-    private func setAutoRefresh(_ minutes: Int) {
-        UserDefaults.standard.set(minutes, forKey: settingsKey)
+    /// Starts the timer with the interval from the settings, or stops it when Auto Refresh is off.
+    private func setAutoRefresh() {
+        let minutes = refreshMinutes
+        guard minutes != timerMinutes else { return }
+        timerMinutes = minutes
         timer?.invalidate()
         timer = nil
         if minutes > 0 {
@@ -177,23 +182,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     }
 
     @objc private func refreshNow() { refresh() }
-
-    @objc private func selectAutoRefresh(_ sender: NSMenuItem) { setAutoRefresh(sender.tag) }
-
-    private func autoRefreshMenu() -> NSMenu {
-        let menu = NSMenu()
-        for minutes in [0] + refreshOptions {
-            let entry = NSMenuItem(
-                title: minutes == 0 ? String(localized: "Off") : String(localized: "Every \(minutes) Minutes"),
-                action: #selector(selectAutoRefresh(_:)), keyEquivalent: ""
-            )
-            entry.target = self
-            entry.tag = minutes
-            entry.state = refreshMinutes == minutes ? .on : .off
-            menu.addItem(entry)
-        }
-        return menu
-    }
 
     // MARK: About
 
@@ -271,7 +259,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             menu.addItem(.separator())
         }
         addAction(menu, String(localized: "Refresh Now"), #selector(refreshNow), key: "r")
-        addAction(menu, String(localized: "Auto Refresh"), nil).submenu = autoRefreshMenu()
 
         menu.addItem(.separator())
         addAction(menu, String(localized: "Settings…"), #selector(showSettings), key: ",")
