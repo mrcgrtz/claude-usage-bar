@@ -78,15 +78,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     }
 
     private func updateTitle() {
-        let title: String
+        let title = NSMutableAttributedString()
         if let usage {
-            let values = MenuBar.title(usage)
-            title = values.isEmpty ? "" : " " + values
-        } else {
-            title = errorMessage != nil ? "" : " …"
+            for (index, value) in MenuBar.values(usage).enumerated() {
+                title.append(NSAttributedString(string: index == 0 ? " " : " · "))
+                title.append(NSAttributedString(string: value.text, attributes: Self.attributes(value.severity)))
+            }
+        } else if errorMessage == nil {
+            title.append(NSAttributedString(string: " …"))
         }
+        let all = NSRange(location: 0, length: title.length)
+        title.addAttribute(.font, value: NSFont.menuBarFont(ofSize: 0), range: all)
         item.button?.image = Self.icon(warning: errorMessage != nil)
-        item.button?.title = title
+        item.button?.attributedTitle = title
         // After a failed update, the values are from an earlier update, so they show dimmed.
         item.button?.appearsDisabled = errorMessage != nil && usage != nil
         var toolTip = errorMessage ?? MenuBar.toolTip()
@@ -94,6 +98,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             toolTip += "\n" + String(localized: "Values from \(MenuBar.updatedText(lastUpdated))")
         }
         item.button?.toolTip = toolTip
+    }
+
+    /// High values show in orange and critical values in red. Other values keep the color of the menu bar.
+    private static func attributes(_ severity: MenuBar.Severity) -> [NSAttributedString.Key: Any] {
+        switch severity {
+        case .normal: [:]
+        case .high: [.foregroundColor: NSColor.systemOrange]
+        case .critical: [.foregroundColor: NSColor.systemRed]
+        }
     }
 
     // MARK: Fetch
