@@ -224,6 +224,19 @@ func testDefaults(_ name: String) -> UserDefaults {
     expect(MenuBar.title(data, defaults: defaults), "", "no values when no limit is chosen")
 }
 
+@MainActor func testAccessibility() {
+    let defaults = testDefaults("accessibility")
+    MenuBar.registerDefaults(defaults)
+    let data = usage(session: 97, weekly: 84, fable: 7)!
+    expect(MenuBar.accessibilityValue(data, defaults: defaults), "5-hour 97% used, critical. Weekly 84% used, high",
+           "VoiceOver names each limit and says how high it is")
+    defaults.set(true, forKey: MenuBar.showsLeftKey)
+    defaults.set(false, forKey: MenuBar.key(.session))
+    defaults.set(true, forKey: MenuBar.key(.weeklyScoped))
+    expect(MenuBar.accessibilityValue(data, defaults: defaults),
+           "Weekly 16% left, high. Weekly (single model) 93% left", "VoiceOver says what is left")
+}
+
 @MainActor func testSeverity() {
     expect([0, 79.9, 80, 94.9, 95, 120].map(MenuBar.Severity.init(percentUsed:)),
            [.normal, .normal, .high, .high, .critical, .critical], "orange from 80 %, red from 95 %")
@@ -303,6 +316,7 @@ testCredentials()
 testHistory()
 testMenuBar()
 testSeverity()
+testAccessibility()
 testUpdatedText()
 testResetTime()
 testUpdates()

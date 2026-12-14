@@ -17,6 +17,8 @@ The menu shows:
 
 The app is in English and German. It uses the language, time format and number format of your Mac.
 
+The app works with VoiceOver. The menu bar item reads each value with the name of its limit, for example “5-hour 97% used, critical”, so the colors are not the only sign of a high value. The menu reads each row as one item, and the charts in **History…** have a summary and an audio graph.
+
 ## Requirements
 
 - macOS 14 or later, on an Intel Mac or a Mac with Apple silicon.

@@ -141,7 +141,8 @@ private struct RulesPane: View {
             HStack(alignment: .top, spacing: 12) {
                 Table(store.rules, selection: $selection) {
                     TableColumn("Active") { rule in
-                        Toggle("Active", isOn: isEnabled(rule))
+                        // VoiceOver reads the rule, for example "Weekly at 80 % – Notification, checkbox, on".
+                        Toggle(rule.summary, isOn: isEnabled(rule))
                             .toggleStyle(.checkbox)
                             .labelsHidden()
                     }
@@ -274,6 +275,7 @@ struct RuleEditor: View {
                                 .monospacedDigit()
                             Stepper("Threshold:", value: $rule.threshold, in: 5...100, step: 5)
                                 .labelsHidden()
+                                .accessibilityValue(Double(rule.threshold).percentText)
                         }
                     }
                 }

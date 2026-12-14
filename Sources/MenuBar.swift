@@ -62,6 +62,26 @@ enum MenuBar {
             }
     }
 
+    /// What VoiceOver reads for the menu bar item, for example "5-hour 97% used, critical. Weekly 18% used".
+    /// It names each limit, because the menu bar shows only the numbers, and says what the colors say.
+    static func accessibilityValue(_ usage: Usage, defaults: UserDefaults = .standard) -> String {
+        let showsLeft = defaults.bool(forKey: showsLeftKey)
+        let names = limits(defaults).filter { usage.percent($0) != nil }.map(\.name)
+        return zip(names, values(usage, defaults: defaults)).map { name, value in
+            var text = showsLeft
+                ? String(localized: "\(name) \(value.text) left")
+                : String(localized: "\(name) \(value.text) used")
+            switch value.severity {
+            case .normal: break
+            case .high: text += ", " + String(localized: "high")
+            case .critical: text += ", " + String(localized: "critical")
+            }
+            return text
+        }
+        // A full stop between the limits makes VoiceOver pause. A comma is already part of each value.
+        .joined(separator: ". ")
+    }
+
     /// The values as text, for example "42% · 18%".
     static func title(_ usage: Usage, defaults: UserDefaults = .standard) -> String {
         values(usage, defaults: defaults).map(\.text).joined(separator: " · ")
