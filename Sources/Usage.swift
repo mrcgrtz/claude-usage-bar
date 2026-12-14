@@ -100,3 +100,46 @@ extension Double {
         (self / 100).formatted(.percent.precision(.fractionLength(0)))
     }
 }
+
+// MARK: - Usage API responses
+
+/// What the app does with a response of the usage API.
+enum UsageResponse {
+    case usage(Usage)
+    /// A temporary error, for example no network or a busy API. The app tries again after a while.
+    /// The delay comes from the Retry-After header of the API, when it sends one.
+    case retry(String, after: TimeInterval?)
+    /// An error that does not go away when the app tries again, for example an expired token.
+    case failure(String)
+
+    static func from(status: Int, body: Data, retryAfter: String? = nil) -> Self {
+        // The API sends the delay in seconds. A date in the header uses the normal delay.
+        let delay = retryAfter.flatMap(TimeInterval.init)
+        switch status {
+        case 200:
+            guard let usage = try? JSONDecoder().decode(Usage.self, from: body) else {
+                return .failure(String(localized: "Invalid usage response"))
+            }
+            return .usage(usage)
+        case 401:
+            return .failure(String(localized: "Token expired - run claude to refresh it"))
+        case 429:
+            return .retry(String(localized: "The usage API is busy (HTTP 429)."), after: delay)
+        case 500...599:
+            return .retry(String(localized: "Usage API returned HTTP \(status)"), after: delay)
+        default:
+            return .failure(String(localized: "Usage API returned HTTP \(status)"))
+        }
+    }
+
+    /// Errors of the connection, for example when the Mac is offline, are temporary.
+    static func from(error: Error) -> Self {
+        .retry(String(localized: "Usage API request failed: \(error.localizedDescription)"), after: nil)
+    }
+
+    /// The delay before the next try: 1 minute, then 2, 4, 8 and so on, but not more than `limit`,
+    /// so that the app never waits longer than the auto refresh interval.
+    static func retryDelay(attempt: Int, limit: TimeInterval) -> TimeInterval {
+        min(60 * pow(2, Double(max(attempt, 1) - 1)), limit)
+    }
+}
