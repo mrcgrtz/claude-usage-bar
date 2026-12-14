@@ -100,7 +100,7 @@ The shortcut gets a JSON file as its input, for example:
 | Message | Cause | Fix |
 | --- | --- | --- |
 | Claude Code Keychain credentials unavailable | The app cannot read the Keychain item. | Log in to Claude Code. Make sure that you allowed Keychain access. |
-| Token expired - run claude to refresh it | The OAuth token is not valid anymore. | Run `claude` once. Claude Code then gets a new token. |
+| Your Claude Code login expired. Run claude to renew it. | The OAuth token is not valid anymore. Claude Code renews it each time that it runs. | Choose **Run claude in Terminal** in the menu, or run `claude` yourself. The app checks the Keychain each minute and updates as soon as Claude Code saved a new token. |
 | Usage API returned HTTP … | The usage API sent an error. | Try again later. For a server error (HTTP 500 to 599), the app tries again itself. |
 | The usage API is busy (HTTP 429). | The app asked for data too often. | Wait. The app tries again itself. Choose a longer **Auto Refresh** interval if this happens often. |
 | Usage API request failed: … | The app could not connect, for example because the Mac is offline. | Check the network connection. The app tries again itself. |

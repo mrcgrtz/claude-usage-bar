@@ -11,8 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows how old the last update is, if it is more than an hour ago.
 - After a network error, a busy usage API (HTTP 429) or a server error, the app tries again after 1, 2, 4, 8 … minutes, up to the auto refresh interval. The menu shows the time of the next try.
 
+- **Run claude in Terminal** in the menu when the login of Claude Code expired. The app updates by itself as soon as Claude Code saved a new token.
+
 ### Changed
 
+- The app sees an expired login in the Keychain item and does not send the old token to the API.
 - **Auto Refresh** moved from the menu to **Settings… → General**.
 
 ## [0.7] - 2026-12-08

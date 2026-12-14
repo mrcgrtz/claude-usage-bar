@@ -109,7 +109,9 @@ enum UsageResponse {
     /// A temporary error, for example no network or a busy API. The app tries again after a while.
     /// The delay comes from the Retry-After header of the API, when it sends one.
     case retry(String, after: TimeInterval?)
-    /// An error that does not go away when the app tries again, for example an expired token.
+    /// The token is not valid anymore. Claude Code renews it when it runs.
+    case loginExpired
+    /// An error that does not go away when the app tries again, for example an invalid response.
     case failure(String)
 
     static func from(status: Int, body: Data, retryAfter: String? = nil) -> Self {
@@ -122,7 +124,7 @@ enum UsageResponse {
             }
             return .usage(usage)
         case 401:
-            return .failure(String(localized: "Token expired - run claude to refresh it"))
+            return .loginExpired
         case 429:
             return .retry(String(localized: "The usage API is busy (HTTP 429)."), after: delay)
         case 500...599:
