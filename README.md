@@ -61,7 +61,7 @@ To use a custom menu bar icon, put a `claude-icon.png` file in the repository ro
 
 - **Settings…** (⌘,) opens the settings, with the panes **General** and **Rules**.
 - **Download Version …** shows when a new version is available. It opens the release on GitHub.
-- **About ClaudeUsageBar** shows the version, the license and a link to the website of the developer.
+- **About ClaudeUsageBar** shows the version, the license, a link to the website of the developer and a link to the source code on GitHub.
 
 <img src="docs/general.png" width="752" alt="The General pane of the settings has three groups. Startup and Updates: Launch at Login and Check for Updates Automatically, both on. Usage Data: Auto Refresh, Every 30 Minutes, and Show Time Until Reset, off. Menu Bar: Limits 5-hour and Weekly on, Weekly (single model) and Extra usage off; Show Percent Used; Colors: Color Values by Usage, on, Orange from 80% used, red from 95% used.">
 

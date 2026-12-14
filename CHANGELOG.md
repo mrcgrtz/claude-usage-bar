@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The About window links to the source code on GitHub.
 - VoiceOver support: the menu bar item reads each value with the name of its limit and its color (high or critical), each row of the menu is one item, the **Active** checkboxes in the Rules pane read their rule, and the charts in **History…** have a summary and an audio graph.
 - **History…** (⌘Y) in the menu: a chart of each limit over the last 24 hours, 7 days or 30 days.
 - Rules can run when a limit resets: choose **When: Limit Resets** in a rule. The input of a shortcut has the new field `event`.
