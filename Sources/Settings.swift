@@ -172,7 +172,8 @@ private struct RulesPane: View {
 
             Text("""
                 A rule runs once when the usage reaches its threshold. It runs again after the usage went \
-                below the threshold, for example when the limit resets. The app checks the rules at each refresh.
+                below the threshold, for example when the limit resets. A reset rule runs each time that its \
+                limit resets. The app checks the rules at each refresh.
                 """)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.leading)
@@ -256,12 +257,24 @@ struct RuleEditor: View {
                 Picker("Limit:", selection: $rule.limit) {
                     ForEach(Rule.Limit.allCases) { Text($0.name).tag($0) }
                 }
-                LabeledContent("Threshold:") {
-                    HStack {
-                        Text(Double(rule.threshold).percentText)
-                            .monospacedDigit()
-                        Stepper("Threshold:", value: $rule.threshold, in: 5...100, step: 5)
-                            .labelsHidden()
+                .onChange(of: rule.limit) {
+                    // The extra usage has no reset time.
+                    if rule.limit == .extra {
+                        rule.trigger = .threshold
+                    }
+                }
+                Picker("When:", selection: $rule.trigger) {
+                    ForEach(Rule.Trigger.allCases) { Text($0.name).tag($0) }
+                }
+                .disabled(rule.limit == .extra)
+                if rule.trigger == .threshold {
+                    LabeledContent("Threshold:") {
+                        HStack {
+                            Text(Double(rule.threshold).percentText)
+                                .monospacedDigit()
+                            Stepper("Threshold:", value: $rule.threshold, in: 5...100, step: 5)
+                                .labelsHidden()
+                        }
                     }
                 }
                 Toggle("Show Notification", isOn: $rule.notify)

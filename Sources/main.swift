@@ -215,13 +215,17 @@ extension AppDelegate {
         for (rule, percent) in rules.check(usage) {
             Task { await runActions(rule, percent: percent, usage: usage) }
         }
+        // Reset rules run on time when the app refreshes soon after the reset.
+        loader.refresh(at: rules.nextReset(usage)?.addingTimeInterval(30))
     }
 
     private func runActions(_ rule: Rule, percent: Double, usage: Usage) async {
         var errors: [String] = []
         if rule.notify {
             let name = usage.limits.first { $0.kind == rule.limit.rawValue }?.label ?? rule.limit.name
-            let title = String(localized: "\(name): \(Double(rule.threshold).percentText) reached")
+            let title = rule.trigger == .reset
+                ? String(localized: "\(name): limit reset")
+                : String(localized: "\(name): \(Double(rule.threshold).percentText) reached")
             if let error = await Notifications.post(title: title, body: summary(rule.limit, usage)) {
                 errors.append(error)
             }
@@ -229,7 +233,8 @@ extension AppDelegate {
         if let shortcut = rule.shortcut {
             let resetsAt = usage.limits.first { $0.kind == rule.limit.rawValue }?.resets_at
             let input = RuleInput(
-                limit: rule.limit.rawValue, percent: percent, threshold: rule.threshold, resetsAt: resetsAt
+                event: rule.trigger.rawValue, limit: rule.limit.rawValue, percent: percent,
+                threshold: rule.trigger == .threshold ? rule.threshold : nil, resetsAt: resetsAt
             )
             if let error = await Shortcuts.run(shortcut, input: input) {
                 errors.append(String(localized: "Shortcut “\(shortcut.name)” failed: \(error)"))

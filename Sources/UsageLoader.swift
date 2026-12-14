@@ -15,6 +15,8 @@ final class UsageLoader {
     private var timerMinutes = 0
     /// After a temporary error, the app tries again sooner than the next auto refresh.
     private var retryTimer: Timer?
+    /// A refresh at a fixed time, for example right after a limit resets.
+    private var scheduledTimer: Timer?
     private var retryAttempt = 0
     /// While the login is expired, the app checks the Keychain each minute for the new token of Claude Code.
     private var loginTimer: Timer?
@@ -159,6 +161,17 @@ final class UsageLoader {
     }
 
     // MARK: Auto refresh
+
+    /// Refreshes once at a time, or cancels that refresh when the time is nil. Only when Auto Refresh is on.
+    func refresh(at date: Date?) {
+        scheduledTimer?.invalidate()
+        scheduledTimer = nil
+        guard let date, refreshMinutes > 0 else { return }
+        let delay = max(date.timeIntervalSinceNow, 1)
+        scheduledTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+    }
 
     /// Starts the timer with the interval from the settings, or stops it when Auto Refresh is off.
     func setAutoRefresh() {

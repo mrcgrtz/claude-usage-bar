@@ -74,7 +74,7 @@ The **General** pane has three groups. **Startup and Updates** has:
 
 ## Rules
 
-A rule does something when the usage of a limit reaches a threshold. For example, it can show a notification when the weekly usage reaches 80 %, or run a shortcut that turns on a Focus when the 5-hour usage reaches 95 %.
+A rule does something when the usage of a limit reaches a threshold, or when a limit resets. For example, it can show a notification when the weekly usage reaches 80 %, run a shortcut that turns on a Focus when the 5-hour usage reaches 95 %, or show a notification when the 5-hour limit resets.
 
 <img src="docs/settings.png" width="708" alt="The Rules pane of the settings lists three rules: Weekly at 80% – Notification (active); 5-hour at 95% – Notification and Shortcut “Focus” (active); Extra usage at 50% – Shortcut “Log Usage” (inactive). Next to the list are the buttons Add Rule, Edit, Duplicate and Remove.">
 
@@ -83,19 +83,22 @@ To add a rule, open **Settings…**, choose **Rules** and click **Add Rule**. To
 Each rule has:
 
 - **Limit**: the 5-hour limit, the weekly limit, the weekly limit of a single model (for example Fable) or the extra usage. For the extra usage, the percentage is the amount that you spent of your cap.
-- **Threshold**: the percentage, from 5 % to 100 %.
+- **When**: **Usage Reaches Threshold** or **Limit Resets**. The extra usage has no reset time, so it can only use a threshold.
+- **Threshold**: the percentage, from 5 % to 100 %. Only for **Usage Reaches Threshold**.
 - **Show Notification**: shows a macOS notification. The first time, macOS asks if ClaudeUsageBar can send notifications.
 - **Run Shortcut**: runs one of your shortcuts from the Shortcuts app.
 
 A rule runs once when the usage reaches its threshold. It runs again only after the usage went below the threshold, for example when the limit resets. The app checks the rules each time that it gets new data, so a rule can run up to one auto refresh interval late.
 
+A **Limit Resets** rule runs once each time that its limit resets. If **Auto Refresh** is on, the app gets new data 30 seconds after the next reset of such a rule, so the rule runs on time. The app sees a reset only when it ran before the reset, so the first reset after you add the rule or install the app can be missing.
+
 The shortcut gets a JSON file as its input, for example:
 
 ```json
-{"limit": "weekly_all", "percent": 82, "threshold": 80, "resetsAt": "2026-11-14T22:20:00Z"}
+{"event": "threshold", "limit": "weekly_all", "percent": 82, "threshold": 80, "resetsAt": "2026-11-14T22:20:00Z"}
 ```
 
-`limit` is `session` (5-hour), `weekly_all` (weekly), `weekly_scoped` (weekly, single model) or `extra` (extra usage). To use the values in the shortcut, add the **Get Dictionary from Input** action. If a shortcut or a notification fails, the menu shows the error.
+`event` is `threshold` or `reset`. A reset rule has no `threshold`, and `resetsAt` is the next reset. `limit` is `session` (5-hour), `weekly_all` (weekly), `weekly_scoped` (weekly, single model) or `extra` (extra usage). To use the values in the shortcut, add the **Get Dictionary from Input** action. If a shortcut or a notification fails, the menu shows the error.
 
 ## Troubleshooting
 
