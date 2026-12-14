@@ -2,7 +2,7 @@
 
 ClaudeUsageBar is a macOS menu bar app. It shows how much of your Claude plan limits you used.
 
-<img src="docs/screenshot.png" width="257" alt="The menu bar shows 33% · 44%. Its menu lists the usage in two columns: 5-hour, 33% used, resets Wed 1:00 AM; Weekly, 44% used, resets Thu 11:00 PM; Updated 9:52 PM. Below are Refresh Now, Auto Refresh, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
+<img src="docs/screenshot.png" width="321" alt="The menu bar shows 6% · 27%. Its menu lists the usage in two columns: 5-hour, 6% used, resets 3:20 PM; Weekly, 27% used, resets Thu 11:00 PM; Updated 10:28 AM. Below are Refresh Now, History…, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
 
 By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. A value turns orange from 80 % used and red from 95 % used. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
 
@@ -60,6 +60,8 @@ To use a custom menu bar icon, put a `claude-icon.png` file in the repository ro
 - **Download Version …** shows when a new version is available. It opens the release on GitHub.
 - **About ClaudeUsageBar** shows the version, the license and a link to the website of the developer.
 
+<img src="docs/general.png" width="708" alt="The General pane of the settings has three groups. Startup and Updates: Launch at Login and Check for Updates Automatically, both on. Usage Data: Auto Refresh, Every 30 Minutes, and Show Time Until Reset, off. Menu Bar: Limits 5-hour and Weekly on, Weekly (single model) and Extra usage off; Show Percent Used; Colors: Color Values by Usage, on, Orange from 80% used, red from 95% used.">
+
 The **General** pane has three groups. **Startup and Updates** has:
 
 - **Launch at Login** starts the app when you log in. If you turned the app off in **System Settings → General → Login Items**, it opens that page, so that you can turn it on again there.
@@ -80,7 +82,7 @@ The **General** pane has three groups. **Startup and Updates** has:
 
 A rule does something when the usage of a limit reaches a threshold, or when a limit resets. For example, it can show a notification when the weekly usage reaches 80 %, run a shortcut that turns on a Focus when the 5-hour usage reaches 95 %, or show a notification when the 5-hour limit resets.
 
-<img src="docs/settings.png" width="708" alt="The Rules pane of the settings lists three rules: Weekly at 80% – Notification (active); 5-hour at 95% – Notification and Shortcut “Focus” (active); Extra usage at 50% – Shortcut “Log Usage” (inactive). Next to the list are the buttons Add Rule, Edit, Duplicate and Remove.">
+<img src="docs/settings.png" width="708" alt="The Rules pane of the settings lists four rules: Weekly at 80% – Notification (active); 5-hour at 95% – Notification and Shortcut “Focus” (active); 5-hour resets – Notification (active); Extra usage at 50% – Shortcut “Log Usage” (inactive). Next to the list are the buttons Add Rule, Edit, Duplicate and Remove.">
 
 To add a rule, open **Settings…**, choose **Rules** and click **Add Rule**. To change a rule, double-click it or select it and click **Edit**. **Duplicate** copies the selected rule, and **Remove** (or the Delete key) removes it. Turn off **Active** to keep a rule without running it.
 
