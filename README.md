@@ -2,9 +2,9 @@
 
 ClaudeUsageBar is a macOS menu bar app. It shows how much of your Claude plan limits you used.
 
-<img src="docs/screenshot.png" width="257" alt="The menu bar shows 33% · 44%. Its menu lists the usage in two columns: 5-hour, 33% used, resets Wed 1:00 AM; Weekly, 44% used, resets Thu 11:00 PM; Updated 9:52 PM. Below are Refresh Now, Auto Refresh, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
+<img src="docs/screenshot.png" width="321" alt="The menu bar shows 6% · 27%. Its menu lists the usage in two columns: 5-hour, 6% used, resets 3:20 PM; Weekly, 27% used, resets Thu 11:00 PM; Updated 10:28 AM. Below are Refresh Now, History…, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
 
-By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
+By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. A value turns orange from 80 % used and red from 95 % used. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
 
 The menu shows:
 
@@ -12,8 +12,9 @@ The menu shows:
 - The extra usage and its cap, if extra usage is on.
 - The time of the last update. If it is more than an hour ago, the menu also shows how long ago it was, for example `6:18 PM (2 hours ago)`.
 - An error message, if the last update failed. The menu bar then shows a warning triangle instead of the gauge, and the values of the last good update dimmed.
+- **Run claude in Terminal**, if the login of Claude Code expired.
 
-[Rules](#rules) can show a notification or run a shortcut when a limit reaches a threshold.
+[Rules](#rules) can show a notification or run a shortcut when a limit reaches a threshold or resets. **History…** shows the usage of the last 30 days in charts.
 
 The app is in English and German. It uses the language, time format and number format of your Mac.
 
@@ -55,9 +56,14 @@ To use a custom menu bar icon, put a `claude-icon.png` file in the repository ro
 - The app also gets new data 10 seconds after the Mac wakes from sleep, if **Auto Refresh** is on.
 - If an update fails because the Mac is offline or the usage API is busy, the app tries again after 1 minute, then after 2, 4, 8 minutes and so on, but not later than the next auto refresh. The menu shows the time of the next try. If the API sends a time to wait, the app waits that long.
 - **History…** (⌘Y) opens the usage history: a chart for each limit over the last 24 hours, 7 days or 30 days. Hold the pointer over a chart to see the value at that time. The app saves the usage at each update, only while it runs, and keeps it for 30 days in `~/Library/Application Support/ClaudeUsageBar/history.json`. The history never leaves your Mac.
+
+  <img src="docs/history.png" width="672" alt="The Usage History window shows 7 Days. The 5-hour chart rises and falls on each workday and stays low on the weekend. The pointer is on a peak, and a tooltip says 49%, Fri 1:00 PM. The Weekly chart rises from 41% to 72%, drops to 0% after the reset on Thursday night, and rises to 27%. Both charts have gaps at night, when the Mac was off.">
+
 - **Settings…** (⌘,) opens the settings, with the panes **General** and **Rules**.
 - **Download Version …** shows when a new version is available. It opens the release on GitHub.
 - **About ClaudeUsageBar** shows the version, the license and a link to the website of the developer.
+
+<img src="docs/general.png" width="752" alt="The General pane of the settings has three groups. Startup and Updates: Launch at Login and Check for Updates Automatically, both on. Usage Data: Auto Refresh, Every 30 Minutes, and Show Time Until Reset, off. Menu Bar: Limits 5-hour and Weekly on, Weekly (single model) and Extra usage off; Show Percent Used; Colors: Color Values by Usage, on, Orange from 80% used, red from 95% used.">
 
 The **General** pane has three groups. **Startup and Updates** has:
 
@@ -79,7 +85,7 @@ The **General** pane has three groups. **Startup and Updates** has:
 
 A rule does something when the usage of a limit reaches a threshold, or when a limit resets. For example, it can show a notification when the weekly usage reaches 80 %, run a shortcut that turns on a Focus when the 5-hour usage reaches 95 %, or show a notification when the 5-hour limit resets.
 
-<img src="docs/settings.png" width="708" alt="The Rules pane of the settings lists three rules: Weekly at 80% – Notification (active); 5-hour at 95% – Notification and Shortcut “Focus” (active); Extra usage at 50% – Shortcut “Log Usage” (inactive). Next to the list are the buttons Add Rule, Edit, Duplicate and Remove.">
+<img src="docs/settings.png" width="752" alt="The Rules pane of the settings lists four rules: Weekly at 80% – Notification (active); 5-hour at 95% – Notification and Shortcut “Focus” (active); 5-hour resets – Notification (active); Extra usage at 50% – Shortcut “Log Usage” (inactive). Next to the list are the buttons Add Rule, Edit, Duplicate and Remove.">
 
 To add a rule, open **Settings…**, choose **Rules** and click **Add Rule**. To change a rule, double-click it or select it and click **Edit**. **Duplicate** copies the selected rule, and **Remove** (or the Delete key) removes it. Turn off **Active** to keep a rule without running it.
 
@@ -102,6 +108,15 @@ The shortcut gets a JSON file as its input, for example:
 ```
 
 `event` is `threshold` or `reset`. A reset rule has no `threshold`, and `resetsAt` is the next reset. `limit` is `session` (5-hour), `weekly_all` (weekly), `weekly_scoped` (weekly, single model) or `extra` (extra usage). To use the values in the shortcut, add the **Get Dictionary from Input** action. If a shortcut or a notification fails, the menu shows the error.
+
+## Privacy
+
+The app has no account, no analytics and no server of its own.
+
+- **What it reads:** the `Claude Code-credentials` item in your Keychain, with the `security` command. It uses only the access token and its expiry date. It never writes to the item and never sees your password.
+- **What it sends:** the access token to `api.anthropic.com`, to get your usage. If **Check for Updates Automatically** is on, it also asks `api.github.com` once a day for the latest release, without any data about you. The [Internet Access Policy](InternetAccessPolicy.plist) lists both connections for firewalls such as Little Snitch.
+- **What it saves on your Mac:** the settings and the rules in the app's preferences (`de.marcgoertz.ClaudeUsageBar`), and the usage history of the last 30 days in `~/Library/Application Support/ClaudeUsageBar/history.json`. To remove everything, quit the app, delete it, and delete that folder and `~/Library/Preferences/de.marcgoertz.ClaudeUsageBar.plist`.
+- **What it runs:** the shortcuts of your rules, with the `shortcuts` command, and, when you choose **Run claude in Terminal**, a small script in the temporary folder that runs `claude`.
 
 ## Troubleshooting
 
