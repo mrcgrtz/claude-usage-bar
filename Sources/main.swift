@@ -178,10 +178,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         ResetTime.text(Usage.date(iso), timeLeft: UserDefaults.standard.bool(forKey: ResetTime.showsTimeLeftKey))
     }
 
+    /// The menus of macOS 26 show a symbol next to each item. macOS 15 and earlier have no symbols in menus,
+    /// and macOS 27 hides most of them again, so the app shows them only on macOS 26.
+    private static func menuSymbol(_ name: String) -> NSImage? {
+        if #available(macOS 27, *) { return nil }
+        guard #available(macOS 26, *) else { return nil }
+        return NSImage(systemSymbolName: name, accessibilityDescription: nil)
+    }
+
     @discardableResult
-    private func addAction(_ menu: NSMenu, _ title: String, _ action: Selector?, key: String = "") -> NSMenuItem {
+    private func addAction(
+        _ menu: NSMenu, _ title: String, _ action: Selector?, key: String = "", symbol: String? = nil
+    ) -> NSMenuItem {
         let entry = NSMenuItem(title: title, action: action, keyEquivalent: key)
         entry.target = self
+        entry.image = symbol.flatMap(Self.menuSymbol)
         menu.addItem(entry)
         return entry
     }
@@ -205,7 +216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
             menu.addInfo(errorMessage)
         }
         if loader.isLoginExpired {
-            addAction(menu, String(localized: "Run claude in Terminal"), #selector(runClaude))
+            addAction(menu, String(localized: "Run claude in Terminal"), #selector(runClaude), symbol: "terminal")
         }
         if let ruleError {
             menu.addInfo(ruleError)
@@ -213,18 +224,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         menu.addItem(.separator())
 
         if let update {
-            addAction(menu, String(localized: "Download Version \(update.version)…"), #selector(openUpdate))
+            addAction(
+                menu, String(localized: "Download Version \(update.version)…"), #selector(openUpdate),
+                symbol: "arrow.down.circle"
+            )
             menu.addItem(.separator())
         }
-        addAction(menu, String(localized: "Refresh Now"), #selector(refreshNow), key: "r")
+        addAction(menu, String(localized: "Refresh Now"), #selector(refreshNow), key: "r", symbol: "arrow.clockwise")
 
         menu.addItem(.separator())
-        addAction(menu, String(localized: "History…"), #selector(showHistory), key: "y")
-        addAction(menu, String(localized: "Settings…"), #selector(showSettings), key: ",")
-        addAction(menu, String(localized: "About ClaudeUsageBar"), #selector(showAbout))
+        addAction(menu, String(localized: "History…"), #selector(showHistory), key: "y", symbol: "chart.xyaxis.line")
+        addAction(menu, String(localized: "Settings…"), #selector(showSettings), key: ",", symbol: "gearshape")
+        addAction(menu, String(localized: "About ClaudeUsageBar"), #selector(showAbout), symbol: "info.circle")
         // Quit goes to NSApplication, not to this delegate.
-        let quit = #selector(NSApplication.terminate(_:))
-        menu.addItem(NSMenuItem(title: String(localized: "Quit ClaudeUsageBar"), action: quit, keyEquivalent: "q"))
+        let quit = NSMenuItem(
+            title: String(localized: "Quit ClaudeUsageBar"), action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        )
+        quit.image = Self.menuSymbol("xmark.rectangle")
+        menu.addItem(quit)
     }
 }
 
