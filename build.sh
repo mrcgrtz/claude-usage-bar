@@ -20,6 +20,20 @@ rm build/ClaudeUsageBar-x86_64 build/ClaudeUsageBar-arm64
 
 cp Info.plist "$APP/Contents/Info.plist"
 cp AppIcon.icns "$APP/Contents/Resources/"
+# macOS 26 and later show the Liquid Glass icon from AppIcon.icon, and older versions keep AppIcon.icns.
+# Only actool from Xcode 26 or later compiles it, so a build with the Command Line Tools has only the .icns.
+if ACTOOL=$(xcrun --find actool 2>/dev/null); then
+  mkdir -p build/icon
+  "$ACTOOL" AppIcon.icon --compile build/icon --app-icon AppIcon --platform macosx \
+    --minimum-deployment-target 14.0 --output-partial-info-plist build/icon/partial.plist \
+    --output-format human-readable-text --errors --warnings >/dev/null
+  # actool also writes its own AppIcon.icns, but the app keeps the one that scripts/make-icon.swift draws.
+  cp build/icon/Assets.car "$APP/Contents/Resources/"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string AppIcon" "$APP/Contents/Info.plist"
+  rm -rf build/icon
+else
+  echo "actool not found: the app has only the icon for macOS 14 and 15."
+fi
 # Firewalls such as Little Snitch show the Internet Access Policy when the app connects.
 cp InternetAccessPolicy.plist "$APP/Contents/Resources/"
 # The texts of the app and of the policy in each language.
