@@ -18,10 +18,10 @@ let window = HistoryWindow.make(store: HistoryStore(file: file))
 window.center()
 window.makeKeyAndOrderFront(nil)
 app.activate()
-window.setFrameOrigin(NSPoint(x: 40, y: 120))
 DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
     app.activate(ignoringOtherApps: true)
     window.makeKeyAndOrderFront(nil)
+    window.setFrameTopLeftPoint(NSPoint(x: 40, y: NSScreen.screens[0].visibleFrame.maxY - 20))
     let screenHeight = NSScreen.screens[0].frame.height
     let height = window.contentView!.bounds.height
     // Real mouse events, so that the chart sees the pointer hover over it.
