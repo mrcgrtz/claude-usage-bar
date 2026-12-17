@@ -1,0 +1,21 @@
+name: Temporary screenshots
+on: [push]
+jobs:
+  screens:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - run: sw_vers
+      - name: Build the harnesses
+        run: |
+          mkdir -p build out
+          # main.swift without the lines that start the app, so that the harness can start it.
+          sed '/^let app = NSApplication.shared$/,$d' Sources/main.swift > tmp-ci/menu/AppDelegate.swift
+          xcrun swiftc -swift-version 6 $(ls Sources/*.swift | grep -v '/main.swift$') tmp-ci/menu/*.swift tmp-ci/capture.swift -o build/menu
+          xcrun swiftc -swift-version 6 $(ls Sources/*.swift | grep -v '/main.swift$') tmp-ci/tooltip/main.swift tmp-ci/capture.swift -o build/tooltip
+      - run: build/menu out/menu.png -AppleLanguages '(en)' -AppleLocale en_US
+      - run: build/tooltip out/tooltip.png -AppleLanguages '(en)' -AppleLocale en_US
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screens
+          path: out
