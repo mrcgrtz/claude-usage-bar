@@ -14,6 +14,23 @@ for step in stride(from: 7 * 24 * 4, through: 0, by: -1) {
 }
 let file = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("history.json")
 try! JSONEncoder().encode(samples).write(to: file)
+// A test outside of a chart: text on glass, and text on material.
+@available(macOS 26, *)
+struct GlassTest: View {
+    var body: some View {
+        HStack(spacing: 20) {
+            Text("Glass 42%").padding(8).glassEffect(.regular, in: RoundedRectangle(cornerRadius: 8))
+            Text("Material 42%").padding(8).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+        }
+        .padding(30)
+        .background(LinearGradient(colors: [.blue, .orange], startPoint: .leading, endPoint: .trailing))
+    }
+}
+if #available(macOS 26, *) {
+    let test = NSWindow(contentViewController: NSHostingController(rootView: GlassTest()))
+    test.setFrameTopLeftPoint(NSPoint(x: 660, y: 700))
+    test.orderFront(nil)
+}
 let window = HistoryWindow.make(store: HistoryStore(file: file))
 window.center()
 window.makeKeyAndOrderFront(nil)
@@ -34,9 +51,12 @@ DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             .post(tap: .cghidEventTap)
         usleep(50_000)
     }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-        capture(CommandLine.arguments[1])
-        exit(0)
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+        capture(CommandLine.arguments[1].replacingOccurrences(of: ".png", with: "-1s.png"))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            capture(CommandLine.arguments[1])
+            exit(0)
+        }
     }
 }
 app.run()
