@@ -24,6 +24,16 @@ struct HistoryView: View {
 
         var id: Self { self }
 
+        /// The 24 hours show each sample. The longer ranges show the highest value of each hour or 4 hours,
+        /// because their samples are too close together for a smooth line.
+        var bucket: TimeInterval? {
+            switch self {
+            case .day: nil
+            case .week: 60 * 60
+            case .month: 4 * 60 * 60
+            }
+        }
+
         var name: String {
             switch self {
             case .day: String(localized: "24 Hours")
@@ -39,7 +49,7 @@ struct HistoryView: View {
     var body: some View {
         let start = Date().addingTimeInterval(-Double(range.rawValue) * 24 * 60 * 60)
         let charts = Rule.Limit.allCases
-            .map { (limit: $0, points: store.points($0, since: start)) }
+            .map { (limit: $0, points: store.points($0, since: start, bucket: range.bucket)) }
             .filter { !$0.points.isEmpty }
         VStack(alignment: .leading, spacing: 20) {
             Picker("Range", selection: $range) {
@@ -174,9 +184,9 @@ private struct LimitChart: View {
 
 /// The colors of a line in the charts, from the accent color to orange and red.
 enum UsageGradient {
-    /// The color changes in the 4 percentage points below each threshold, so that it reaches
-    /// orange at 80 % and red at 95 %.
-    static let blend: Double = 4
+    /// The color changes in the percentage point below each threshold, so that it reaches orange at 80 % and
+    /// red at 95 %. Blue and orange are almost opposite colors, so a longer blend shows gray in the middle.
+    static let blend: Double = 1
 
     static let stops: [Gradient.Stop] = [
         .init(color: .accentColor, location: (MenuBar.Severity.highPercent - blend) / 100),
