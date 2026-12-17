@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The charts of 7 days and 30 days in **History…** show the highest value of each hour or 4 hours, so their lines are smooth. The lowest value after a reset stays in the chart.
+- In the charts, a line changes to orange and red within 1 % below the threshold, without the gray in between.
+
 ## [0.9] - 2026-12-17
 
 ### Changed

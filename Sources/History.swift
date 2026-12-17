@@ -52,17 +52,41 @@ final class HistoryStore: ObservableObject {
     }
 
     /// The points of a limit since a date. A gap of more than 3 hours starts a new segment.
-    func points(_ limit: Rule.Limit, since start: Date) -> [Point] {
+    ///
+    /// With a bucket, the rising samples in each bucket of that length become one point: the sample with the
+    /// highest value, at its own time. Long ranges then have fewer points, so their lines can curve, and peaks
+    /// stay. The usage only goes down when the limit resets, so a lower sample keeps a point of its own,
+    /// and the chart shows how low the usage went after the reset.
+    func points(_ limit: Rule.Limit, since start: Date, bucket: TimeInterval? = nil) -> [Point] {
         var points: [Point] = []
         var segment = 0
+        var previous: Date?
+        // Whether the next sample can join the last point.
+        var canJoin = false
         for sample in samples where sample.date >= start {
             guard let percent = sample.percents[limit.rawValue] else { continue }
-            if let last = points.last, sample.date.timeIntervalSince(last.date) > Self.maxGap {
+            if let previous, sample.date.timeIntervalSince(previous) > Self.maxGap {
                 segment += 1
             }
-            points.append(Point(date: sample.date, percent: percent, segment: segment))
+            previous = sample.date
+            let point = Point(date: sample.date, percent: percent, segment: segment)
+            if let bucket, canJoin, let last = points.last, last.segment == segment, percent >= last.percent,
+               Self.bucketIndex(last.date, bucket) == Self.bucketIndex(sample.date, bucket) {
+                if percent > last.percent {
+                    points[points.count - 1] = point
+                }
+                continue
+            }
+            let isReset = points.last.map { $0.segment == segment && percent < $0.percent } ?? false
+            points.append(point)
+            canJoin = !isReset
         }
         return points
+    }
+
+    /// Buckets start at fixed times, for example on the hour, so that they stay the same as time passes.
+    private static func bucketIndex(_ date: Date, _ bucket: TimeInterval) -> Int {
+        Int((date.timeIntervalSinceReferenceDate / bucket).rounded(.down))
     }
 
     private func save() {

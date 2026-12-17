@@ -197,9 +197,32 @@ func testDefaults(_ name: String) -> UserDefaults {
     expect(store.points(.weekly, since: start + 2 * hour).map(\.percent), [7], "only the points since a date")
     expect(store.points(.weeklyScoped, since: start), [], "no points for a limit without data")
     expect(HistoryStore(file: file).samples.count, 3, "the history is saved")
+    testHistoryBuckets()
     store.record(usage(session: 40)!, at: start + 31 * 24 * hour)
     expect(store.samples.count, 1, "samples older than 30 days are removed")
     try? FileManager.default.removeItem(at: file)
+}
+
+/// Rising samples every 15 minutes become one point per hour: the highest value, at its own time.
+/// The lowest value after a reset keeps a point of its own.
+@MainActor func testHistoryBuckets() {
+    let store = HistoryStore(file: nil)
+    // On the hour, so that the samples fill whole buckets of one hour.
+    let start = Date(timeIntervalSinceReferenceDate: 820_000_000 - 820_000_000.truncatingRemainder(dividingBy: 3600))
+    let quarter: TimeInterval = 15 * 60
+    // The limit resets after 95 %, in the second hour.
+    let values: [Double] = [10, 30, 35, 40, 60, 95, 2, 5, 60]
+    for (index, value) in values.enumerated() {
+        store.record(usage(session: value)!, at: start + Double(index) * quarter)
+    }
+    let points = store.points(.session, since: start, bucket: 60 * 60)
+    expect(points.map(\.percent), [40, 95, 2, 5, 60], "the highest value of each hour, and the low after a reset")
+    expect(points.map(\.date), [3, 5, 6, 7, 8].map { start + Double($0) * quarter },
+           "each point keeps the time of its sample, for the tooltip")
+    expect(store.points(.session, since: start).count, values.count, "without a bucket, each sample is a point")
+    store.record(usage(session: 70)!, at: start + 8 * quarter + 4 * 60 * 60)
+    expect(store.points(.session, since: start, bucket: 60 * 60).map(\.segment), [0, 0, 0, 0, 0, 1],
+           "a gap still starts a new segment")
 }
 
 // MARK: - Menu bar
@@ -287,8 +310,8 @@ func testDefaults(_ name: String) -> UserDefaults {
     let low = UsageGradient.ends(low: 10, high: 50)
     expect([low?.start.y, low?.end.y], [1.25, -1.25], "a segment from 10 % to 50 %: 100 % is far above it")
     expect(UsageGradient.ends(low: 42, high: 42) == nil, true, "a flat segment has no gradient")
-    expect(UsageGradient.stops.map(\.location), [0.76, 0.8, 0.91, 0.95],
-           "the line is orange at 80 % and red at 95 %, after a blend of 4 points")
+    expect(UsageGradient.stops.map(\.location), [0.79, 0.8, 0.94, 0.95],
+           "the line is orange at 80 % and red at 95 %, after a blend of 1 point")
 }
 
 // MARK: - Updates
