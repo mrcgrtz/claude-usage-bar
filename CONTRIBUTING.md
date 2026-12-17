@@ -33,7 +33,7 @@ This file tells you how to change ClaudeUsageBar. For what the app does and how 
 | `scripts/make-dmg-background.swift` | Draws `DMGBackground.tiff`, the background of the DMG window. |
 | `scripts/make-dmg-layout.sh` | Saves `DMGLayout.DS_Store`, the Finder layout of the DMG window. |
 | `.github/workflows/release.yml` | Builds the DMG and makes the GitHub release for a version tag. |
-| `.github/workflows/tests.yml` | Runs the tests on a Mac. |
+| `.github/workflows/tests.yml` | Runs the tests on macOS 26, then runs them again and starts the app on macOS 15. |
 | `CHANGELOG.md` | The changes in each release. |
 
 The project has no Xcode project and no Swift package. `build.sh` compiles the files in `Sources` with `swiftc`.
