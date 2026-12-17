@@ -15,3 +15,34 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: ./test.sh
+      - run: ./build.sh
+      # A tar file keeps the permissions of the executables.
+      - run: tar -cf build.tar build/tests build/ClaudeUsageBar.app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: build.tar
+
+  # The app is built with the macOS 26 SDK, but it must still run on older versions.
+  # This job runs the tests and starts the app on macOS 15, with the builds of the first job.
+  macos-15:
+    needs: tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: build
+      - run: tar -xf build.tar
+      - name: Run the tests
+        run: build/tests -AppleLanguages '(en)' -AppleLocale en_US
+      - name: Start the app
+        run: |
+          # Without a login of Claude Code, the app shows an error in the menu bar, but it keeps running.
+          build/ClaudeUsageBar.app/Contents/MacOS/ClaudeUsageBar &
+          PID=$!
+          sleep 15
+          if ! kill -0 "$PID" 2>/dev/null; then
+            echo "::error::The app quit or crashed on macOS 15."
+            exit 1
+          fi
+          kill "$PID"
