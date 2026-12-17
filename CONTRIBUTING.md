@@ -29,7 +29,7 @@ This file tells you how to change ClaudeUsageBar. For what the app does and how 
 | `Resources/de.lproj/Localizable.strings` | The German texts of the app. |
 | `build.sh` | Builds, installs and packages the app. |
 | `test.sh` | Builds and runs the tests. |
-| `scripts/make-icon.swift` | Draws `AppIcon.icns`. |
+| `scripts/make-icon.swift` | Draws `AppIcon.icns` and the layers in `AppIcon.icon`. |
 | `scripts/make-dmg-background.swift` | Draws `DMGBackground.tiff`, the background of the DMG window. |
 | `scripts/make-dmg-layout.sh` | Saves `DMGLayout.DS_Store`, the Finder layout of the DMG window. |
 | `.github/workflows/release.yml` | Builds the DMG and makes the GitHub release for a version tag. |
@@ -79,11 +79,11 @@ The tests do not cover the menu, the Settings and History windows, notifications
 
 ## Change the icon or the DMG window
 
-The app icon is `AppIcon.icns`, and the background of the DMG window is `DMGBackground.tiff`. Scripts draw both files:
+The app icon is `AppIcon.icns` for macOS 14 and 15, and `AppIcon.icon` for macOS 26 and later. `AppIcon.icon` is an [Icon Composer](https://developer.apple.com/icon-composer/) file: macOS draws the background, the glass and the variants from its layers. Only `actool` from Xcode 26 or later compiles it, so `build.sh` adds it only when Xcode is installed, as on GitHub. The background of the DMG window is `DMGBackground.tiff`. Scripts draw these files:
 
 1. Edit `scripts/make-icon.swift` or `scripts/make-dmg-background.swift`.
 2. Run the script from the repository root, for example `swift scripts/make-dmg-background.swift`.
-3. Commit the script and the file that it writes.
+3. Commit the script and the files that it writes.
 
 The layout of the DMG window is `DMGLayout.DS_Store`. If you move the icons in the DMG background, also change their positions in `scripts/make-dmg-layout.sh`. Run it on a Mac with `scripts/make-dmg-layout.sh`. Finder then opens the window for a short time and the script saves the new layout. Commit `DMGLayout.DS_Store`.
 
