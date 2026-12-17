@@ -53,7 +53,7 @@ To change the code, the app icon or the DMG window, read [CONTRIBUTING.md](CONTR
 - **Refresh Now** (⌘R) gets the usage data immediately.
 - The app also gets new data 10 seconds after the Mac wakes from sleep, if **Auto Refresh** is on.
 - If an update fails because the Mac is offline or the usage API is busy, the app tries again after 1 minute, then after 2, 4, 8 minutes and so on, but not later than the next auto refresh. The menu shows the time of the next try. If the API sends a time to wait, the app waits that long.
-- **History…** (⌘Y) opens the usage history: a chart for each limit over the last 24 hours, 7 days or 30 days. Hold the pointer over a chart to see the value at that time. The app saves the usage at each update, only while it runs, and keeps it for 30 days in `~/Library/Application Support/ClaudeUsageBar/history.json`. The history never leaves your Mac.
+- **History…** (⌘Y) opens the usage history: a chart for each limit over the last 24 hours, 7 days or 30 days. Hold the pointer over a chart to see the value at that time. With **Color Values by Usage** on, a line turns orange and red at the same values as the menu bar. The app saves the usage at each update, only while it runs, and keeps it for 30 days in `~/Library/Application Support/ClaudeUsageBar/history.json`. The history never leaves your Mac.
 
   <img src="docs/history.png" width="672" alt="The Usage History window shows 7 Days. The 5-hour chart rises and falls on each workday and stays low on the weekend. The pointer is on a peak, and a tooltip says 49%, Fri 1:00 PM. The Weekly chart rises from 41% to 72%, drops to 0% after the reset on Thursday night, and rises to 27%. Both charts have gaps at night, when the Mac was off.">
 
@@ -77,7 +77,7 @@ The **General** pane has three groups. **Startup and Updates** has:
 
 - **Limits** chooses the limits in the menu bar: 5-hour, weekly, the weekly limit of a single model, and extra usage. A limit without data, for example extra usage when it is off, does not show.
 - **Show** chooses between the percentage that you used and the percentage that is left.
-- **Color Values by Usage** shows a value in orange from 80 % used and in red from 95 % used. The colors always use the percentage that you used, also when the menu bar shows the percentage that is left. It is on by default.
+- **Color Values by Usage** shows a value in orange from 80 % used and in red from 95 % used, in the menu bar and in the charts of **History…**. The colors always use the percentage that you used, also when the menu bar shows the percentage that is left. It is on by default.
 
 ## Rules
 

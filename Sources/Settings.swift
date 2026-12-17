@@ -93,7 +93,10 @@ private struct GeneralPane: View {
                         Text("Colors")
                         VStack(alignment: .leading, spacing: 4) {
                             Toggle("Color Values by Usage", isOn: $colors)
-                            Text("Orange from \(Double(80).percentText) used, red from \(Double(95).percentText) used.")
+                            Text("""
+                                Orange from \(MenuBar.Severity.highPercent.percentText) used, \
+                                red from \(MenuBar.Severity.criticalPercent.percentText) used.
+                                """)
                                 .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
