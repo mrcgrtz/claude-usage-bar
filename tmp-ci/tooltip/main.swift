@@ -18,18 +18,22 @@ let window = HistoryWindow.make(store: HistoryStore(file: file))
 window.center()
 window.makeKeyAndOrderFront(nil)
 app.activate()
-func mouse(_ type: NSEvent.EventType, _ point: NSPoint) {
-    let event = NSEvent.mouseEvent(
-        with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-        windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1
-    )!
-    window.sendEvent(event)
-}
+window.setFrameOrigin(NSPoint(x: 40, y: 120))
 DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+    app.activate(ignoringOtherApps: true)
+    window.makeKeyAndOrderFront(nil)
+    let screenHeight = NSScreen.screens[0].frame.height
     let height = window.contentView!.bounds.height
-    let start = NSPoint(x: 300, y: height - 150)
-    mouse(.leftMouseDown, start)
-    mouse(.leftMouseDragged, NSPoint(x: 360, y: height - 150))
+    // Real mouse events, so that the chart sees the pointer hover over it.
+    for step in 0...10 {
+        let local = NSPoint(x: 250 + CGFloat(step) * 10, y: height - 140)
+        let screen = window.convertPoint(toScreen: local)
+        let point = CGPoint(x: screen.x, y: screenHeight - screen.y)
+        CGWarpMouseCursorPosition(point)
+        CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: point, mouseButton: .left)?
+            .post(tap: .cghidEventTap)
+        usleep(50_000)
+    }
     DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
         capture(CommandLine.arguments[1])
         exit(0)
