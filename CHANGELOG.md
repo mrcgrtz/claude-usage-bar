@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- On macOS 26 and later, the app icon is made of Liquid Glass and follows the icon style that you choose in **System Settings → Appearance**, such as dark, clear or tinted.
+
 ## [0.8] - 2026-12-14
 
 ### Added
