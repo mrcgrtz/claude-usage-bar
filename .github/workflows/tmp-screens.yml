@@ -13,9 +13,22 @@ jobs:
           sed '/^let app = NSApplication.shared$/,$d' Sources/main.swift > tmp-ci/menu/AppDelegate.swift
           xcrun swiftc -swift-version 6 $(ls Sources/*.swift | grep -v '/main.swift$') tmp-ci/menu/*.swift tmp-ci/capture.swift -o build/menu
           xcrun swiftc -swift-version 6 $(ls Sources/*.swift | grep -v '/main.swift$') tmp-ci/tooltip/main.swift tmp-ci/capture.swift -o build/tooltip
-      - run: build/menu out/menu.png -AppleLanguages '(en)' -AppleLocale en_US
-      - run: build/tooltip out/tooltip.png -AppleLanguages '(en)' -AppleLocale en_US
+      - name: Put the harnesses in app bundles
+        run: |
+          # Notifications need a bundle, so each harness runs as the executable of a copy of the app.
+          ./build.sh
+          for name in menu tooltip; do
+            ditto build/ClaudeUsageBar.app build/$name.app
+            cp build/$name build/$name.app/Contents/MacOS/ClaudeUsageBar
+            codesign --force --sign - build/$name.app
+          done
+      - timeout-minutes: 2
+        run: build/menu.app/Contents/MacOS/ClaudeUsageBar $PWD/out/menu.png -AppleLanguages '(en)' -AppleLocale en_US
+      - timeout-minutes: 2
+        run: build/tooltip.app/Contents/MacOS/ClaudeUsageBar $PWD/out/tooltip.png -AppleLanguages '(en)' -AppleLocale en_US
+        if: always()
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: screens
           path: out
