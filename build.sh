@@ -51,7 +51,7 @@ if [ "${1:-}" = "--dmg" ]; then
   cp DMGBackground.tiff "$STAGE/.background/"
   cp DMGLayout.DS_Store "$STAGE/.DS_Store"
 
-  # macOS 27 deprecates hdiutil, but older macOS versions do not have "diskutil image".
+  # macOS 26 and later have "diskutil image", the newer tool for disk images. Older versions only have hdiutil.
   if diskutil image create from -h >/dev/null 2>&1; then
     # "diskutil image create from" only copies disks, so make a blank volume and fill it.
     # The volume gets 20 MB more than the files need, for the file system.
