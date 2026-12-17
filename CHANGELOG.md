@@ -5,11 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.9] - 2026-12-17
+
 ### Changed
 
-- The charts in **History…** draw smooth lines. With **Color Values by Usage** on, a line turns orange from 80 % used and red from 95 % used, as the values in the menu bar.
 - On macOS 26 and later, the app icon is made of Liquid Glass and follows the icon style that you choose in **System Settings → Appearance**, such as dark, clear or tinted.
 - On macOS 26, the menu shows a symbol next to each command, as the menus of macOS 26 do.
+- The charts in **History…** draw smooth lines. With **Color Values by Usage** on, a line turns orange from 80 % used and red from 95 % used, as the values in the menu bar.
 
 ## [0.8] - 2026-12-14
 
@@ -101,7 +103,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - README with a screenshot, and changelog.
 - SwiftLint check in GitHub Actions.
 
-[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.8...main
+[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.9...main
+[0.9]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.9
 [0.8]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.8
 [0.7]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.7
 [0.6]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.6

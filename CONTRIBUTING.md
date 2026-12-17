@@ -109,11 +109,14 @@ If you change a text in the code, also change its key in the German file. Otherw
 GitHub builds the release when you push a version tag:
 
 1. In `Info.plist`, change `CFBundleShortVersionString` to the new version and add 1 to `CFBundleVersion`. In `CHANGELOG.md`, move the **Unreleased** entries to the new version.
-2. Commit the change on `main`, then tag and push it:
+2. `main` only takes changes through pull requests. Commit the change on a branch, open a pull request and merge it when the checks pass.
+3. Tag the merge commit on `main` and push the tag:
 
    ```sh
-   git tag v0.8
-   git push origin main v0.8
+   git switch main
+   git pull
+   git tag v0.9
+   git push origin v0.9
    ```
 
 The release workflow checks that the tag matches the version in `Info.plist`, runs `./build.sh --dmg` and makes a GitHub release with the DMG. The release notes are the section of the version in `CHANGELOG.md`.
