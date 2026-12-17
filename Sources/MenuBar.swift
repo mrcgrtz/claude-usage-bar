@@ -11,10 +11,14 @@ enum MenuBar {
     enum Severity: Equatable {
         case normal, high, critical
 
+        /// The used percentages from which a value is high or critical. The charts in History… use them too.
+        static let highPercent: Double = 80
+        static let criticalPercent: Double = 95
+
         init(percentUsed percent: Double) {
             switch percent {
-            case 95...: self = .critical
-            case 80...: self = .high
+            case Self.criticalPercent...: self = .critical
+            case Self.highPercent...: self = .high
             default: self = .normal
             }
         }

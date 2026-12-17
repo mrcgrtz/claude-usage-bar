@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The charts in **History…** draw smooth lines. With **Color Values by Usage** on, a line turns orange from 80 % used and red from 95 % used, as the values in the menu bar.
 - On macOS 26 and later, the app icon is made of Liquid Glass and follows the icon style that you choose in **System Settings → Appearance**, such as dark, clear or tinted.
 - On macOS 26, the menu shows a symbol next to each command, as the menus of macOS 26 do.
 

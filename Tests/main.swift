@@ -278,6 +278,19 @@ func testDefaults(_ name: String) -> UserDefaults {
            "an update from another day shows the weekday")
 }
 
+@MainActor func testUsageGradient() {
+    // The gradient of each segment runs from 0 to 100, so its colors change at the same values in each segment.
+    let full = UsageGradient.ends(low: 0, high: 100)
+    expect([full?.start.y, full?.end.y], [1, 0], "a segment from 0 % to 100 % has the gradient on its own height")
+    let top = UsageGradient.ends(low: 60, high: 100)
+    expect([top?.start.y, top?.end.y], [2.5, 0], "a segment from 60 % to 100 %: 0 % is far below it")
+    let low = UsageGradient.ends(low: 10, high: 50)
+    expect([low?.start.y, low?.end.y], [1.25, -1.25], "a segment from 10 % to 50 %: 100 % is far above it")
+    expect(UsageGradient.ends(low: 42, high: 42) == nil, true, "a flat segment has no gradient")
+    expect(UsageGradient.stops.map(\.location), [0.76, 0.8, 0.91, 0.95],
+           "the line is orange at 80 % and red at 95 %, after a blend of 4 points")
+}
+
 // MARK: - Updates
 
 @MainActor func testUpdates() {
@@ -316,6 +329,7 @@ testCredentials()
 testHistory()
 testMenuBar()
 testSeverity()
+testUsageGradient()
 testAccessibility()
 testUpdatedText()
 testResetTime()
