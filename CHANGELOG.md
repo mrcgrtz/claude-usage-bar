@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-17
+
 ### Changed
 
 - The charts of 7 days and 30 days in **History…** show the highest value of each hour or 4 hours, so their lines are smooth. The lowest value after a reset stays in the chart.
@@ -108,7 +110,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - README with a screenshot, and changelog.
 - SwiftLint check in GitHub Actions.
 
-[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.9...main
+[Unreleased]: https://github.com/mrcgrtz/claude-usage-bar/compare/v0.9.1...main
+[0.9.1]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.9.1
 [0.9]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.9
 [0.8]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.8
 [0.7]: https://github.com/mrcgrtz/claude-usage-bar/releases/tag/v0.7
