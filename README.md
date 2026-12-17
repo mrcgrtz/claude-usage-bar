@@ -2,7 +2,7 @@
 
 ClaudeUsageBar is a macOS menu bar app. It shows how much of your Claude plan limits you used.
 
-<img src="docs/screenshot.png" width="321" alt="The menu bar shows 6% · 27%. Its menu lists the usage in two columns: 5-hour, 6% used, resets 3:20 PM; Weekly, 27% used, resets Thu 11:00 PM; Updated 10:28 AM. Below are Refresh Now, History…, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
+<img src="docs/screenshot.png" width="340" alt="The menu bar shows 9% · 86%, with 86% in orange. Its menu lists the usage in two columns: 5-hour, 9% used, resets Fri 4:00 AM; Weekly, 86% used, resets Sat 11:00 PM; Updated 11:48 PM. Below are Refresh Now, History…, Settings…, About ClaudeUsageBar and Quit ClaudeUsageBar.">
 
 By default, the menu bar shows two values: the 5-hour limit and the weekly limit, for example `42% · 18%`, or `42 % · 18 %` in German. A value turns orange from 80 % used and red from 95 % used. In **Settings… → General**, you can choose other limits, and the percentage that is left instead of the percentage that you used.
 
@@ -55,7 +55,7 @@ To change the code, the app icon or the DMG window, read [CONTRIBUTING.md](CONTR
 - If an update fails because the Mac is offline or the usage API is busy, the app tries again after 1 minute, then after 2, 4, 8 minutes and so on, but not later than the next auto refresh. The menu shows the time of the next try. If the API sends a time to wait, the app waits that long.
 - **History…** (⌘Y) opens the usage history: a chart for each limit over the last 24 hours, 7 days or 30 days. Hold the pointer over a chart to see the value at that time. The charts of 7 days and 30 days show the highest value of each hour or 4 hours. With **Color Values by Usage** on, a line turns orange and red at the same values as the menu bar. The app saves the usage at each update, only while it runs, and keeps it for 30 days in `~/Library/Application Support/ClaudeUsageBar/history.json`. The history never leaves your Mac.
 
-  <img src="docs/history.png" width="672" alt="The Usage History window shows 7 Days. The 5-hour chart rises and falls on each workday and stays low on the weekend. The pointer is on a peak, and a tooltip says 49%, Fri 1:00 PM. The Weekly chart rises from 41% to 72%, drops to 0% after the reset on Thursday night, and rises to 27%. Both charts have gaps at night, when the Mac was off.">
+  <img src="docs/history.png" width="672" alt="The Usage History window shows 7 Days. The 5-hour chart rises in smooth curves in 5-hour windows on each workday, drops at each reset and stays low on the weekend. On Monday and Wednesday its peaks turn orange from 80% and red near 100%. The pointer is on a peak on Wednesday, and a tooltip says 92%, Wed 12:00 PM. The Weekly chart starts again at 0% on Sunday, rises to 86% and turns orange from 80%. Both charts have gaps at night, when the Mac was off.">
 
 - **Settings…** (⌘,) opens the settings, with the panes **General** and **Rules**.
 - **Download Version …** shows when a new version is available. It opens the release on GitHub.
