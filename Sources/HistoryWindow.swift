@@ -166,7 +166,19 @@ private struct Tooltip: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+        .modifier(TooltipBackground())
+    }
+}
+
+/// Liquid Glass on macOS 26 and later, as the system uses for its own floating controls.
+/// Older versions keep the material.
+private struct TooltipBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 8))
+        } else {
+            content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+        }
     }
 }
 

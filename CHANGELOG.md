@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - On macOS 26 and later, the app icon is made of Liquid Glass and follows the icon style that you choose in **System Settings → Appearance**, such as dark, clear or tinted.
 - On macOS 26, the menu shows a symbol next to each command, as the menus of macOS 26 do.
+- On macOS 26 and later, the value under the pointer in **History…** shows on Liquid Glass.
 
 ## [0.8] - 2026-12-14
 
